@@ -20,26 +20,29 @@ class SettingsScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: Text(l10n.settingsTitle)),
       body: ListView(
-        padding: const EdgeInsets.only(bottom: 32),
+        padding: const EdgeInsets.only(top: 8, bottom: 32),
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-            child: Text(
-              l10n.languageHeading,
-              style: theme.textTheme.titleSmall?.copyWith(color: theme.colorScheme.primary),
-            ),
+          _DropdownSetting<ThemeMode>(
+            icon: Icons.brightness_6_outlined,
+            label: l10n.appearanceHeading,
+            value: settings.themeMode,
+            options: {
+              ThemeMode.system: l10n.themeSystem,
+              ThemeMode.light: l10n.themeLight,
+              ThemeMode.dark: l10n.themeDark,
+            },
+            onChanged: settings.setThemeMode,
           ),
-          RadioGroup<String>(
+          _DropdownSetting<String>(
+            icon: Icons.language,
+            label: l10n.languageHeading,
             // Ein leerer Code steht für "Systemsprache".
-            groupValue: settings.locale?.languageCode ?? '',
-            onChanged: (code) => settings.setLanguage(code == null || code.isEmpty ? null : code),
-            child: Column(
-              children: [
-                RadioListTile<String>(value: '', title: Text(l10n.languageSystem)),
-                for (final code in SettingsStore.languageCodes)
-                  RadioListTile<String>(value: code, title: Text(_languageNames[code]!)),
-              ],
-            ),
+            value: settings.locale?.languageCode ?? '',
+            options: {
+              '': l10n.languageSystem,
+              for (final code in SettingsStore.languageCodes) code: _languageNames[code]!,
+            },
+            onChanged: (code) => settings.setLanguage(code.isEmpty ? null : code),
           ),
           const Divider(height: 32),
           Padding(
@@ -52,6 +55,64 @@ class SettingsScreen extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
             child: Text(l10n.privacyBody, style: theme.textTheme.bodyMedium),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Eine Einstellung als Zeile: links die Bezeichnung, rechts die Auswahl als
+/// Dropdown-Menü.
+class _DropdownSetting<T> extends StatelessWidget {
+  const _DropdownSetting({
+    required this.icon,
+    required this.label,
+    required this.value,
+    required this.options,
+    required this.onChanged,
+  });
+
+  final IconData icon;
+  final String label;
+  final T value;
+
+  /// Auswahlmöglichkeiten mit ihrer Beschriftung, in Anzeigereihenfolge.
+  final Map<T, String> options;
+  final ValueChanged<T> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 4, 12, 4),
+      child: Row(
+        children: [
+          Icon(icon, color: theme.colorScheme.onSurfaceVariant),
+          const SizedBox(width: 16),
+          Expanded(child: Text(label, style: theme.textTheme.bodyLarge)),
+          const SizedBox(width: 12),
+          // Nimmt höchstens den halben Platz; lange Einträge werden gekürzt.
+          Flexible(
+            child: DropdownButton<T>(
+              value: value,
+              isExpanded: false,
+              underline: const SizedBox.shrink(),
+              borderRadius: BorderRadius.circular(12),
+              alignment: AlignmentDirectional.centerEnd,
+              style: theme.textTheme.bodyLarge?.copyWith(color: theme.colorScheme.primary),
+              iconEnabledColor: theme.colorScheme.primary,
+              onChanged: (selected) {
+                if (selected != null) onChanged(selected);
+              },
+              items: [
+                for (final MapEntry(:key, value: text) in options.entries)
+                  DropdownMenuItem<T>(
+                    value: key,
+                    child: Text(text, overflow: TextOverflow.ellipsis),
+                  ),
+              ],
+            ),
           ),
         ],
       ),

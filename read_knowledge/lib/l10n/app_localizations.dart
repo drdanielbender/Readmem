@@ -549,6 +549,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'“{title}” is now in your library.'**
   String bookAdded(String title);
+
+  /// No description provided for @fieldPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Page (optional)'**
+  String get fieldPage;
+
+  /// No description provided for @appearanceHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get appearanceHeading;
+
+  /// No description provided for @themeSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System setting'**
+  String get themeSystem;
+
+  /// No description provided for @themeLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get themeLight;
+
+  /// No description provided for @themeDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get themeDark;
+
+  /// No description provided for @pageShort.
+  ///
+  /// In en, this message translates to:
+  /// **'p. {page}'**
+  String pageShort(int page);
 }
 
 class _AppLocalizationsDelegate

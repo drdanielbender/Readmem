@@ -254,4 +254,24 @@ class AppLocalizationsEs extends AppLocalizations {
   String bookAdded(String title) {
     return '«$title» ya está en tu biblioteca.';
   }
+
+  @override
+  String get fieldPage => 'Página (opcional)';
+
+  @override
+  String get appearanceHeading => 'Apariencia';
+
+  @override
+  String get themeSystem => 'Ajuste del sistema';
+
+  @override
+  String get themeLight => 'Claro';
+
+  @override
+  String get themeDark => 'Oscuro';
+
+  @override
+  String pageShort(int page) {
+    return 'pág. $page';
+  }
 }

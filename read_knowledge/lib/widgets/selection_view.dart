@@ -45,7 +45,33 @@ class Selection {
   int get hashCode => Object.hash(start, end, endActive);
 }
 
+/// Größe und Vergrößerung der Lupe, die beim Ziehen eines Markers erscheint.
+const magnifierSize = Size(156, 88);
+const magnifierScale = 2.5;
+
+/// Mittelpunkt der Lupe für den Punkt [focus], den sie vergrößert zeigen soll
+/// (dort liegt der Finger). Die Lupe steht über dem Finger; fehlt oben der
+/// Platz, weicht sie zur Seite aus, weg vom näheren Rand. Sie bleibt immer
+/// innerhalb von [area].
+Offset magnifierCenter(Offset focus, Rect area) {
+  const gap = 36.0; // Abstand zwischen Lupe und Finger
+  final halfWidth = magnifierSize.width / 2;
+  final halfHeight = magnifierSize.height / 2;
+  double clampX(double x) => area.width < magnifierSize.width
+      ? area.center.dx
+      : x.clamp(area.left + halfWidth, area.right - halfWidth);
+  double clampY(double y) => area.height < magnifierSize.height
+      ? area.center.dy
+      : y.clamp(area.top + halfHeight, area.bottom - halfHeight);
+
+  final above = focus.dy - gap - halfHeight;
+  if (above - halfHeight >= area.top) return Offset(clampX(focus.dx), above);
+  final side = focus.dx > area.center.dx ? -1 : 1;
+  return Offset(clampX(focus.dx + side * (halfWidth + gap)), clampY(focus.dy));
+}
+
 /// Zeigt das Foto und lässt per Tippen oder Ziehen einen Wortbereich markieren.
+/// Beim Ziehen zeigt eine Lupe die Stelle unter dem Finger vergrößert.
 /// Die Markierung selbst gehört dem Aufrufer ([selection], [onChanged]).
 class SelectionView extends StatefulWidget {
   const SelectionView({
@@ -144,15 +170,52 @@ class _SelectionViewState extends State<SelectionView> {
       final selection = widget.selection!.activate(end: handle);
       final box = _words[handle ? selection.end : selection.start].box;
       _grabOffset = box.center * scale - down;
-      _dragging = true;
+      setState(() => _dragging = true);
       widget.onChanged(selection);
       return;
     }
     final index = _nearestWord(down / scale);
     if (index == null) return;
     _grabOffset = Offset.zero;
-    _dragging = true;
+    setState(() => _dragging = true);
     widget.onChanged(Selection(index, index));
+  }
+
+  void _onDragEnd() {
+    if (_dragging) setState(() => _dragging = false);
+  }
+
+  /// Die Lupe über dem aktiven Marker, solange gezogen wird. [area] ist der
+  /// verfügbare Platz in den Koordinaten des Fotos auf dem Bildschirm.
+  Widget? _magnifier(double scale, Rect area) {
+    final selection = widget.selection;
+    if (!_dragging || selection == null) return null;
+    final box = _words[selection.endActive ? selection.end : selection.start].box;
+    // Vergrößert wird die Kante des Worts, an der der aktive Marker sitzt.
+    final focus = Offset(
+      (selection.endActive ? box.right : box.left) * scale,
+      box.center.dy * scale,
+    );
+    final center = magnifierCenter(focus, area);
+    return Positioned(
+      left: center.dx - magnifierSize.width / 2,
+      top: center.dy - magnifierSize.height / 2,
+      child: IgnorePointer(
+        child: RawMagnifier(
+          size: magnifierSize,
+          magnificationScale: magnifierScale,
+          focalPointOffset: focus - center,
+          clipBehavior: Clip.antiAlias,
+          decoration: const MagnifierDecoration(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.all(Radius.circular(20)),
+              side: BorderSide(color: Colors.white, width: 2),
+            ),
+            shadows: [BoxShadow(color: Color(0x66000000), blurRadius: 12, offset: Offset(0, 4))],
+          ),
+        ),
+      ),
+    );
   }
 
   void _onDragUpdate(Offset local, double scale) {
@@ -173,7 +236,16 @@ class _SelectionViewState extends State<SelectionView> {
           constraints.maxWidth / result.imageSize.width,
           constraints.maxHeight / result.imageSize.height,
         );
+        // Kein Platz (etwa hinter der Tastatur): nichts zeichnen.
+        if (scale <= 0 || !scale.isFinite) return const SizedBox.shrink();
         final size = result.imageSize * scale;
+        // Der gesamte verfügbare Platz, gemessen vom linken oberen Eck des Fotos.
+        final area = Rect.fromLTWH(
+          -(constraints.maxWidth - size.width) / 2,
+          -(constraints.maxHeight - size.height) / 2,
+          constraints.maxWidth,
+          constraints.maxHeight,
+        );
         return Center(
           child: SizedBox(
             width: size.width,
@@ -184,8 +256,8 @@ class _SelectionViewState extends State<SelectionView> {
               onPanDown: (d) => _downPosition = d.localPosition,
               onPanStart: (d) => _onDragStart(d.localPosition, scale),
               onPanUpdate: (d) => _onDragUpdate(d.localPosition, scale),
-              onPanEnd: (_) => _dragging = false,
-              onPanCancel: () => _dragging = false,
+              onPanEnd: (_) => _onDragEnd(),
+              onPanCancel: _onDragEnd,
               child: Stack(
                 fit: StackFit.expand,
                 clipBehavior: Clip.none,
@@ -202,6 +274,7 @@ class _SelectionViewState extends State<SelectionView> {
                       ),
                     ),
                   ),
+                  ?_magnifier(scale, area),
                 ],
               ),
             ),

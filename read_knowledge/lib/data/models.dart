@@ -77,6 +77,7 @@ class Highlight {
     this.id,
     required this.bookId,
     required this.text,
+    this.page,
     this.note = '',
     List<String>? tags,
     DateTime? createdAt,
@@ -86,6 +87,9 @@ class Highlight {
   int? id;
   final int bookId;
   String text;
+
+  /// Seitenzahl im Buch; freiwillige Angabe.
+  int? page;
   String note;
   List<String> tags;
   DateTime createdAt;
@@ -93,6 +97,7 @@ class Highlight {
   Map<String, Object?> toRow() => {
         'book_id': bookId,
         'text': text,
+        'page': page,
         'note': note,
         'tags': jsonEncode(tags),
         'created_at': createdAt.millisecondsSinceEpoch,
@@ -102,6 +107,7 @@ class Highlight {
         id: row['id'] as int,
         bookId: row['book_id'] as int,
         text: row['text'] as String,
+        page: row['page'] as int?,
         note: row['note'] as String? ?? '',
         tags: _decodeTags(row['tags']),
         createdAt: _decodeDate(row['created_at']),

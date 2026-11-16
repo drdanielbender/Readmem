@@ -43,14 +43,16 @@ class ReadKnowledgeApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final settings = context.watch<SettingsStore>();
     return MaterialApp(
       onGenerateTitle: (context) => context.l10n.appTitle,
       debugShowCheckedModeBanner: false,
       theme: buildTheme(Brightness.light),
       darkTheme: buildTheme(Brightness.dark),
+      themeMode: settings.themeMode,
       // null folgt der Systemsprache; nicht unterstützte Sprachen fallen auf
       // Englisch zurück (erste Sprache in supportedLocales).
-      locale: context.watch<SettingsStore>().locale,
+      locale: settings.locale,
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: localizationsDelegates,
       home: const LibraryScreen(),

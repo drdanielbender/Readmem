@@ -446,7 +446,10 @@ class _HighlightCard extends StatelessWidget {
                         children: [
                           Expanded(
                             child: Text(
-                              context.formatDate(highlight.createdAt),
+                              [
+                                if (highlight.page case final page?) l10n.pageShort(page),
+                                context.formatDate(highlight.createdAt),
+                              ].join(' · '),
                               style: theme.textTheme.bodySmall?.copyWith(color: muted),
                             ),
                           ),

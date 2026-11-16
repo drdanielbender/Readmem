@@ -195,7 +195,8 @@ void main() {
     expect(find.text('Highlight bearbeiten'), findsOneWidget);
 
     final fields = find.byType(TextFormField);
-    await tester.enterText(fields.at(1), 'Meine Notiz');
+    // Felder: Text, Seite, Notiz.
+    await tester.enterText(fields.at(2), 'Meine Notiz');
     // Der Tag wird getippt, aber nicht bestätigt; Speichern übernimmt ihn trotzdem.
     await tester.enterText(find.byType(TextField).last, '#Stoa');
     await tester.tap(find.text('Speichern'));
@@ -242,20 +243,90 @@ void main() {
     expect(find.text('Deine Bibliothek ist leer'), findsOneWidget);
   });
 
-  testWidgets('Sprache lässt sich in den Einstellungen umstellen', (tester) async {
+  testWidgets('Sprache lässt sich in den Einstellungen per Dropdown umstellen', (tester) async {
     await pumpApp(tester);
     await tester.tap(find.byTooltip('Einstellungen'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Español'));
+    await tester.tap(find.text('Deutsch'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Español').last);
     await tester.pumpAndSettle();
     expect(find.text('Ajustes'), findsOneWidget);
     expect(settings.locale, const Locale('es'));
 
-    await tester.tap(find.text('Idioma del sistema'));
+    await tester.tap(find.text('Español'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Idioma del sistema').last);
     await tester.pumpAndSettle();
     expect(settings.locale, isNull);
     // Die Testumgebung meldet Englisch (en_US) als Systemsprache.
     expect(find.text('Settings'), findsOneWidget);
+  });
+
+  testWidgets('Darstellung: hell, dunkel oder wie das System', (tester) async {
+    Brightness brightness() =>
+        Theme.of(tester.element(find.byType(Scaffold).first)).brightness;
+
+    await pumpApp(tester);
+    expect(settings.themeMode, ThemeMode.system);
+    expect(brightness(), Brightness.light);
+
+    await tester.tap(find.byTooltip('Einstellungen'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Systemeinstellung'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Dunkel').last);
+    await tester.pumpAndSettle();
+    expect(settings.themeMode, ThemeMode.dark);
+    expect(brightness(), Brightness.dark);
+
+    // Die Wahl bleibt nach einem Neustart erhalten.
+    final reloaded = SettingsStore(await SharedPreferences.getInstance());
+    expect(reloaded.themeMode, ThemeMode.dark);
+
+    await tester.tap(find.text('Dunkel'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Hell').last);
+    await tester.pumpAndSettle();
+    expect(brightness(), Brightness.light);
+
+    // "Systemeinstellung" folgt dem Gerät, hier einem dunkel eingestellten.
+    tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+    addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+    await tester.tap(find.text('Hell'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Systemeinstellung').last);
+    await tester.pumpAndSettle();
+    expect(settings.themeMode, ThemeMode.system);
+    expect(brightness(), Brightness.dark);
+  });
+
+  testWidgets('Seitenzahl ist freiwillig und erscheint am Highlight', (tester) async {
+    final book = await seedBook();
+    await pumpApp(tester);
+    await openFirstHighlight(tester);
+
+    final pageField = find.widgetWithText(TextFormField, 'Seite (optional)');
+    // Nur Ziffern werden angenommen.
+    await tester.enterText(pageField, 'S. 142');
+    await tester.tap(find.text('Speichern'));
+    await tester.pumpAndSettle();
+
+    final highlight = library.highlightsOf(book.id!).last;
+    expect(highlight.page, 142);
+    expect(db.tables['highlights']!.firstWhere((r) => r['id'] == highlight.id)['page'], 142);
+    expect(find.text('S. 142 · 20. Okt. 2026'), findsOneWidget);
+    // Das andere Highlight hat keine Seite und zeigt nur das Datum.
+    expect(find.text('14. Nov. 2026'), findsOneWidget);
+
+    // Feld wieder leeren entfernt die Seitenzahl.
+    await tester.tap(find.text('Die Zeit ist ein Geheimnis.'));
+    await tester.pumpAndSettle();
+    await tester.enterText(pageField, '');
+    await tester.tap(find.text('Speichern'));
+    await tester.pumpAndSettle();
+    expect(highlight.page, isNull);
+    expect(find.text('20. Okt. 2026'), findsOneWidget);
   });
 
   testWidgets('Buchsuche: Treffer wählen legt das Buch an und öffnet es', (tester) async {

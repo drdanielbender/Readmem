@@ -11,17 +11,22 @@ Dies ist die Basisversion (MVP). Sie baut auf der getesteten Testversion
   Die Bibliothek zeigt alle Bücher als Cover-Raster.
 - **Highlight per Foto:** Buch öffnen, „Highlight hinzufügen“, Seite oder
   E-Reader-Display fotografieren (oder ein Foto wählen). Der Text wird auf dem
-  Gerät erkannt, Anfang und Ende werden markiert, dazu optional Notiz und Tags.
+  Gerät erkannt, Anfang und Ende werden markiert; beim Ziehen eines Markers
+  zeigt eine Lupe die Stelle unter dem Finger. Der markierte Text lässt sich
+  schon in der Vorschau korrigieren. Dazu optional Seitenzahl, Notiz und Tags.
   Am Zeilenende getrennte Wörter werden wieder zusammengesetzt.
 - **Buch-Metadaten:** Notiz und Tags zum Buch, Beginn und Ende der Lektüre.
   Die Daten werden aus dem ersten und letzten Highlight vorgeschlagen und
   lassen sich von Hand setzen.
 - **Sprachen:** Deutsch, Englisch, Spanisch. Standard ist die Systemsprache,
   umstellbar in den Einstellungen.
+- **Darstellung:** hell, dunkel oder wie das System, ebenfalls in den Einstellungen.
 
 ## Daten und Datenschutz
 
 - Bücher, Highlights, Notizen und Tags liegen in einer SQLite-Datenbank auf dem Gerät.
+  Ändert sich das Schema, die Version in `lib/data/database.dart` erhöhen und den
+  Schritt in `onUpgrade` ergänzen, damit vorhandene Daten erhalten bleiben.
 - Fotos dienen nur der Texterkennung (Google ML Kit, auf dem Gerät) und werden
   danach gelöscht. Gespeichert wird allein der Text.
 - Das Gerät verlassen nur der Suchbegriff der Buchsuche und der Abruf der Cover.

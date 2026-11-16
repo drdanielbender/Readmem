@@ -74,5 +74,11 @@
   "privacyBody": "Fotos, erkannter Text, Highlights und Notizen bleiben auf diesem Gerät. Nur bei der Buchsuche wird der Suchbegriff an die Buchdatenbank gesendet (Open Library und, wo aktiviert, Google Books).",
   "highlightCount": "{count, plural, =0{Keine Highlights} =1{1 Highlight} other{{count} Highlights}}",
   "deleteBookBody": "„{title}“ und alle zugehörigen Highlights werden endgültig entfernt.",
-  "bookAdded": "„{title}“ ist jetzt in deiner Bibliothek."
+  "bookAdded": "„{title}“ ist jetzt in deiner Bibliothek.",
+  "fieldPage": "Seite (optional)",
+  "appearanceHeading": "Darstellung",
+  "themeSystem": "Systemeinstellung",
+  "themeLight": "Hell",
+  "themeDark": "Dunkel",
+  "pageShort": "S. {page}"
 }

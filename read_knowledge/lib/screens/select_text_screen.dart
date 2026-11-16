@@ -10,6 +10,8 @@ import 'highlight_form_screen.dart';
 enum SelectTextOutcome { saved, retake }
 
 /// Erkennt den Text im Foto und lässt Anfang und Ende der Passage markieren.
+/// Der markierte Text erscheint unten als Vorschau und lässt sich dort schon
+/// korrigieren.
 class SelectTextScreen extends StatefulWidget {
   const SelectTextScreen({super.key, required this.bookId, required this.imagePath});
   final int bookId;
@@ -25,10 +27,19 @@ class _SelectTextScreenState extends State<SelectTextScreen> {
   Selection? _selection;
   bool _showBoxes = false;
 
+  /// Text der Vorschau: aus der Markierung erzeugt, vom Nutzer korrigierbar.
+  final _preview = TextEditingController();
+
   @override
   void initState() {
     super.initState();
     _recognize();
+  }
+
+  @override
+  void dispose() {
+    _preview.dispose();
+    super.dispose();
   }
 
   Future<void> _recognize() async {
@@ -40,18 +51,23 @@ class _SelectTextScreenState extends State<SelectTextScreen> {
     }
   }
 
-  String get _selectedText {
-    final selection = _selection;
-    final result = _result;
-    if (selection == null || result == null) return '';
-    return composeText(selection.wordsIn(result.words));
+  /// Übernimmt eine neue Markierung. Der Vorschautext wird aus ihr neu
+  /// erzeugt; Korrekturen am bisherigen Text gelten nur für die alte Markierung.
+  void _select(Selection? selection) {
+    final previous = _selection;
+    final rangeChanged = selection?.start != previous?.start || selection?.end != previous?.end;
+    setState(() => _selection = selection);
+    if (!rangeChanged) return; // nur der aktive Marker hat gewechselt
+    FocusManager.instance.primaryFocus?.unfocus();
+    _preview.text = selection == null ? '' : composeText(selection.wordsIn(_result!.words));
   }
 
   Future<void> _continue() async {
     final navigator = Navigator.of(context);
     final saved = await navigator.push<bool>(
       MaterialPageRoute(
-        builder: (_) => HighlightFormScreen(bookId: widget.bookId, initialText: _selectedText),
+        builder: (_) =>
+            HighlightFormScreen(bookId: widget.bookId, initialText: _preview.text.trim()),
       ),
     );
     // Nach dem Speichern zurück zum Buch; sonst bleibt die Markierung zum Anpassen.
@@ -82,31 +98,41 @@ class _SelectTextScreenState extends State<SelectTextScreen> {
         ),
       );
     } else {
-      body = Column(
-        children: [
-          Expanded(
-            child: ColoredBox(
-              color: Colors.black,
-              child: SizedBox.expand(
-                child: Padding(
-                  // Rand, damit Marker am Bildrand greifbar bleiben.
-                  padding: const EdgeInsets.all(12),
-                  child: SelectionView(
-                    result: result,
-                    selection: _selection,
-                    showBoxes: _showBoxes,
-                    onChanged: (selection) => setState(() => _selection = selection),
+      body = LayoutBuilder(
+        builder: (context, constraints) => Column(
+          children: [
+            Expanded(
+              child: ColoredBox(
+                color: Colors.black,
+                child: SizedBox.expand(
+                  child: Padding(
+                    // Rand, damit Marker am Bildrand greifbar bleiben.
+                    padding: const EdgeInsets.all(12),
+                    child: SelectionView(
+                      result: result,
+                      selection: _selection,
+                      showBoxes: _showBoxes,
+                      onChanged: _select,
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
-          _SelectionPanel(
-            text: _selectedText,
-            onReset: () => setState(() => _selection = null),
-            onContinue: _continue,
-          ),
-        ],
+            // Bei offener Tastatur kann der Platz knapp werden: Die Vorschau
+            // nimmt höchstens die ganze Höhe ein und rollt dann.
+            ConstrainedBox(
+              constraints: BoxConstraints(maxHeight: constraints.maxHeight),
+              child: SingleChildScrollView(
+                child: _SelectionPanel(
+                  controller: _preview,
+                  hasSelection: _selection != null,
+                  onReset: () => _select(null),
+                  onContinue: _continue,
+                ),
+              ),
+            ),
+          ],
+        ),
       );
     }
 
@@ -127,10 +153,18 @@ class _SelectTextScreenState extends State<SelectTextScreen> {
   }
 }
 
-/// Unterer Bereich: Hinweis oder markierter Text, dazu Zurücksetzen und Weiter.
+/// Unterer Bereich: Hinweis oder der markierte Text zum Korrigieren, dazu
+/// Zurücksetzen und Weiter.
 class _SelectionPanel extends StatelessWidget {
-  const _SelectionPanel({required this.text, required this.onReset, required this.onContinue});
-  final String text;
+  const _SelectionPanel({
+    required this.controller,
+    required this.hasSelection,
+    required this.onReset,
+    required this.onContinue,
+  });
+
+  final TextEditingController controller;
+  final bool hasSelection;
   final VoidCallback onReset;
   final VoidCallback onContinue;
 
@@ -138,7 +172,6 @@ class _SelectionPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final empty = text.isEmpty;
     return SafeArea(
       top: false,
       child: Padding(
@@ -146,31 +179,51 @@ class _SelectionPanel extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            SizedBox(
-              height: 104,
-              child: SingleChildScrollView(
-                // Beim Erweitern der Markierung das Ende im Blick behalten.
-                reverse: !empty,
+            if (hasSelection)
+              TextField(
+                controller: controller,
+                minLines: 3,
+                maxLines: 4,
+                style: quoteStyle(context).copyWith(fontSize: 15, height: 1.4),
+                textCapitalization: TextCapitalization.sentences,
+                decoration: InputDecoration(
+                  isDense: true,
+                  contentPadding: const EdgeInsets.all(12),
+                  // Zeigt, dass sich der Text hier schon korrigieren lässt.
+                  suffixIcon: Tooltip(
+                    message: l10n.edit,
+                    child: Icon(Icons.edit_outlined,
+                        size: 18, color: theme.colorScheme.onSurfaceVariant),
+                  ),
+                ),
+              )
+            else
+              ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 88),
                 child: Text(
-                  empty ? l10n.selectHint : text,
-                  style: empty
-                      ? theme.textTheme.bodyMedium
-                          ?.copyWith(color: theme.colorScheme.onSurfaceVariant)
-                      : quoteStyle(context).copyWith(fontSize: 15, height: 1.4),
+                  l10n.selectHint,
+                  style: theme.textTheme.bodyMedium
+                      ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                 ),
               ),
-            ),
             const SizedBox(height: 12),
-            Row(
-              children: [
-                TextButton(onPressed: empty ? null : onReset, child: Text(l10n.resetSelection)),
-                const Spacer(),
-                FilledButton.icon(
-                  onPressed: empty ? null : onContinue,
-                  icon: const Icon(Icons.arrow_forward),
-                  label: Text(l10n.continueLabel),
-                ),
-              ],
+            // Weiter ist erst möglich, wenn die Vorschau Text enthält.
+            ListenableBuilder(
+              listenable: controller,
+              builder: (context, _) => Row(
+                children: [
+                  TextButton(
+                    onPressed: hasSelection ? onReset : null,
+                    child: Text(l10n.resetSelection),
+                  ),
+                  const Spacer(),
+                  FilledButton.icon(
+                    onPressed: controller.text.trim().isEmpty ? null : onContinue,
+                    icon: const Icon(Icons.arrow_forward),
+                    label: Text(l10n.continueLabel),
+                  ),
+                ],
+              ),
             ),
           ],
         ),

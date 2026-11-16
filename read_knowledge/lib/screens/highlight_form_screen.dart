@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../data/library_store.dart';
@@ -33,6 +34,7 @@ class _HighlightFormScreenState extends State<HighlightFormScreen> {
   final _tagEditorKey = GlobalKey<TagEditorState>();
   late final _text = TextEditingController(text: widget.highlight?.text ?? widget.initialText);
   late final _note = TextEditingController(text: widget.highlight?.note ?? '');
+  late final _page = TextEditingController(text: widget.highlight?.page?.toString() ?? '');
   late List<String> _tags = [...?widget.highlight?.tags];
   bool _saving = false;
 
@@ -42,6 +44,7 @@ class _HighlightFormScreenState extends State<HighlightFormScreen> {
   void dispose() {
     _text.dispose();
     _note.dispose();
+    _page.dispose();
     super.dispose();
   }
 
@@ -52,6 +55,7 @@ class _HighlightFormScreenState extends State<HighlightFormScreen> {
     final originalTags = original?.tags ?? const <String>[];
     return _text.text != (original?.text ?? widget.initialText) ||
         _note.text != (original?.note ?? '') ||
+        _page.text != (original?.page?.toString() ?? '') ||
         _tags.join('\n') != originalTags.join('\n');
   }
 
@@ -61,8 +65,11 @@ class _HighlightFormScreenState extends State<HighlightFormScreen> {
     final tags = _tagEditorKey.currentState?.commitPending() ?? _tags;
     final store = context.read<LibraryStore>();
     final highlight = widget.highlight ?? Highlight(bookId: widget.bookId, text: '');
+    final page = int.tryParse(_page.text);
     highlight
       ..text = _text.text.trim()
+      // Eine Seite 0 gibt es nicht; sie gilt wie ein leeres Feld.
+      ..page = page == 0 ? null : page
       ..note = _note.text.trim()
       ..tags = tags;
     await store.saveHighlight(highlight);
@@ -100,7 +107,7 @@ class _HighlightFormScreenState extends State<HighlightFormScreen> {
         theme.textTheme.titleSmall?.copyWith(color: theme.colorScheme.primary);
 
     return ListenableBuilder(
-      listenable: Listenable.merge([_text, _note]),
+      listenable: Listenable.merge([_text, _note, _page]),
       builder: (context, child) => PopScope(
         canPop: _saving || !_hasUnsavedChanges,
         onPopInvokedWithResult: (didPop, _) {
@@ -134,6 +141,27 @@ class _HighlightFormScreenState extends State<HighlightFormScreen> {
                 textCapitalization: TextCapitalization.sentences,
                 validator: (value) =>
                     value == null || value.trim().isEmpty ? l10n.fieldHighlightTextEmpty : null,
+              ),
+              const SizedBox(height: 16),
+              // Die Seitenzahl ist freiwillig; leer lassen ist in Ordnung.
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: SizedBox(
+                  width: 200,
+                  child: TextFormField(
+                    controller: _page,
+                    keyboardType: TextInputType.number,
+                    inputFormatters: [
+                      FilteringTextInputFormatter.digitsOnly,
+                      LengthLimitingTextInputFormatter(5),
+                    ],
+                    decoration: InputDecoration(
+                      labelText: l10n.fieldPage,
+                      prefixIcon: const Icon(Icons.bookmark_outline, size: 20),
+                      isDense: true,
+                    ),
+                  ),
+                ),
               ),
               const SizedBox(height: 24),
               Text(l10n.fieldNote, style: sectionStyle),

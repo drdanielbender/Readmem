@@ -95,5 +95,18 @@
         "type": "String"
       }
     }
+  },
+  "fieldPage": "Page (optional)",
+  "appearanceHeading": "Appearance",
+  "themeSystem": "System setting",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "pageShort": "p. {page}",
+  "@pageShort": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
   }
 }

@@ -47,6 +47,20 @@ void main() {
     });
   });
 
+  test('Highlight übersteht Speichern und Laden, mit und ohne Seite', () {
+    final withPage = Highlight(bookId: 3, text: 'Zitat', page: 142, tags: ['a']);
+    final loaded = Highlight.fromRow({...withPage.toRow(), 'id': 9});
+    expect(loaded.page, 142);
+    expect(loaded.text, 'Zitat');
+    expect(loaded.tags, ['a']);
+
+    final withoutPage = Highlight.fromRow({...Highlight(bookId: 3, text: 'x').toRow(), 'id': 10});
+    expect(withoutPage.page, isNull);
+    // Zeilen aus der Datenbank vor Version 2 haben die Spalte gar nicht.
+    final legacyRow = {...withPage.toRow(), 'id': 11}..remove('page');
+    expect(Highlight.fromRow(legacyRow).page, isNull);
+  });
+
   test('Buch übersteht Speichern und Laden', () {
     final book = Book(
       title: 'Der Zauberberg',
