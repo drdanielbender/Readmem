@@ -1,0 +1,99 @@
+{
+  "@@locale": "en",
+  "appTitle": "Read Knowledge",
+  "libraryTitle": "Library",
+  "libraryEmptyTitle": "Your library is empty",
+  "libraryEmptyBody": "Add your first book, then capture highlights by photographing a page.",
+  "libraryFilterHint": "Search your library",
+  "libraryNoMatch": "No book matches your search.",
+  "addBook": "Add book",
+  "searchTitle": "Find a book",
+  "searchHint": "Title, author or ISBN",
+  "searchPrompt": "Search the book database and pick your book.",
+  "searchNoResults": "No book found. Check the spelling or enter the book yourself.",
+  "searchError": "The book database could not be reached. Check your internet connection.",
+  "searchRetry": "Try again",
+  "searchMoreGoogle": "Not listed? Search Google Books too",
+  "searchInLibrary": "In your library",
+  "enterManually": "Enter manually",
+  "manualTitle": "Enter book",
+  "fieldTitle": "Title",
+  "fieldAuthor": "Author",
+  "fieldRequired": "Please enter a title.",
+  "chooseCover": "Choose cover photo",
+  "changeCover": "Change cover photo",
+  "save": "Save",
+  "cancel": "Cancel",
+  "delete": "Delete",
+  "edit": "Edit",
+  "continueLabel": "Continue",
+  "copy": "Copy",
+  "copied": "Copied",
+  "highlightsHeading": "Highlights",
+  "addHighlight": "Add highlight",
+  "noHighlights": "No highlights yet. Photograph a page of the book or of your e-reader to capture the first one.",
+  "cameraTitle": "Photograph the page",
+  "cameraUnavailable": "The camera is not available. You can choose a photo from your library instead.",
+  "cameraShutter": "Take photo",
+  "choosePhoto": "Choose from photo library",
+  "selectTitle": "Mark the passage",
+  "recognizing": "Recognizing text on your device …",
+  "noTextFound": "No text was found in this photo. Try again with more light or closer to the page.",
+  "ocrFailed": "The photo could not be read.",
+  "selectHint": "Tap the first word, then the last one. Drag or tap a marker to move it.",
+  "resetSelection": "Reset",
+  "showWordBoxes": "Show recognized words",
+  "hideWordBoxes": "Hide recognized words",
+  "newHighlight": "New highlight",
+  "editHighlight": "Edit highlight",
+  "fieldHighlightText": "Highlight",
+  "fieldHighlightTextEmpty": "The highlight has no text.",
+  "fieldNote": "Your note (optional)",
+  "tagsHeading": "Tags",
+  "addTagHint": "Add tag",
+  "bookNoteHeading": "Note",
+  "bookNoteHint": "Your thoughts on this book …",
+  "periodHeading": "Reading period",
+  "dateStarted": "Started",
+  "dateFinished": "Finished",
+  "dateSuggested": "Suggested from your highlights",
+  "dateNotSet": "Not set",
+  "dateUseSuggestion": "Back to suggestion",
+  "dateClear": "Clear date",
+  "deleteBookTitle": "Delete this book?",
+  "deleteHighlightTitle": "Delete this highlight?",
+  "deleteHighlightBody": "It will be removed permanently.",
+  "discardTitle": "Discard this highlight?",
+  "discardBody": "Your changes have not been saved.",
+  "discard": "Discard",
+  "keepEditing": "Keep editing",
+  "settingsTitle": "Settings",
+  "languageHeading": "Language",
+  "languageSystem": "System language",
+  "privacyHeading": "Privacy",
+  "privacyBody": "Photos, recognized text, highlights and notes stay on this device. Only when you search for a book is the search term sent to the book database (Open Library, and Google Books where enabled).",
+  "highlightCount": "{count, plural, =0{No highlights} =1{1 highlight} other{{count} highlights}}",
+  "@highlightCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteBookBody": "“{title}” and all of its highlights will be removed permanently.",
+  "@deleteBookBody": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "bookAdded": "“{title}” is now in your library.",
+  "@bookAdded": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  }
+}

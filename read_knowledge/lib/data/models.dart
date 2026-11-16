@@ -1,0 +1,159 @@
+import 'dart:convert';
+
+/// Schneidet die Uhrzeit ab; Lesedaten sind reine Kalendertage.
+DateTime dateOnly(DateTime d) => DateTime(d.year, d.month, d.day);
+
+/// Woher die Metadaten eines Buchs stammen.
+enum BookSource { openLibrary, googleBooks, manual }
+
+class Book {
+  Book({
+    this.id,
+    required this.title,
+    this.authors = '',
+    this.coverUrl,
+    this.isbn,
+    this.year,
+    this.source = BookSource.manual,
+    this.note = '',
+    List<String>? tags,
+    this.startDate,
+    this.endDate,
+    DateTime? addedAt,
+  })  : tags = tags ?? [],
+        addedAt = addedAt ?? DateTime.now();
+
+  int? id;
+  String title;
+  String authors;
+
+  /// http(s)-Adresse oder Pfad einer lokalen Bilddatei.
+  String? coverUrl;
+  String? isbn;
+  int? year;
+  BookSource source;
+
+  /// Allgemeine Notiz zum Buch.
+  String note;
+  List<String> tags;
+
+  /// Vom Nutzer gesetzte Lesedaten. Null bedeutet: aus den Highlights ableiten.
+  DateTime? startDate;
+  DateTime? endDate;
+  DateTime addedAt;
+
+  Map<String, Object?> toRow() => {
+        'title': title,
+        'authors': authors,
+        'cover_url': coverUrl,
+        'isbn': isbn,
+        'year': year,
+        'source': source.name,
+        'note': note,
+        'tags': jsonEncode(tags),
+        'start_date': startDate?.millisecondsSinceEpoch,
+        'end_date': endDate?.millisecondsSinceEpoch,
+        'added_at': addedAt.millisecondsSinceEpoch,
+      };
+
+  factory Book.fromRow(Map<String, Object?> row) => Book(
+        id: row['id'] as int,
+        title: row['title'] as String,
+        authors: row['authors'] as String? ?? '',
+        coverUrl: row['cover_url'] as String?,
+        isbn: row['isbn'] as String?,
+        year: row['year'] as int?,
+        source: BookSource.values.asNameMap()[row['source']] ?? BookSource.manual,
+        note: row['note'] as String? ?? '',
+        tags: _decodeTags(row['tags']),
+        startDate: _decodeDate(row['start_date']),
+        endDate: _decodeDate(row['end_date']),
+        addedAt: _decodeDate(row['added_at']),
+      );
+}
+
+class Highlight {
+  Highlight({
+    this.id,
+    required this.bookId,
+    required this.text,
+    this.note = '',
+    List<String>? tags,
+    DateTime? createdAt,
+  })  : tags = tags ?? [],
+        createdAt = createdAt ?? DateTime.now();
+
+  int? id;
+  final int bookId;
+  String text;
+  String note;
+  List<String> tags;
+  DateTime createdAt;
+
+  Map<String, Object?> toRow() => {
+        'book_id': bookId,
+        'text': text,
+        'note': note,
+        'tags': jsonEncode(tags),
+        'created_at': createdAt.millisecondsSinceEpoch,
+      };
+
+  factory Highlight.fromRow(Map<String, Object?> row) => Highlight(
+        id: row['id'] as int,
+        bookId: row['book_id'] as int,
+        text: row['text'] as String,
+        note: row['note'] as String? ?? '',
+        tags: _decodeTags(row['tags']),
+        createdAt: _decodeDate(row['created_at']),
+      );
+}
+
+/// Zeitraum eines Buchs; beide Enden können fehlen.
+typedef ReadingPeriod = ({DateTime? start, DateTime? end});
+
+/// Lesezeitraum, wie er aus dem ersten und letzten Highlight folgt.
+ReadingPeriod suggestedPeriod(Iterable<Highlight> highlights) {
+  DateTime? first;
+  DateTime? last;
+  for (final h in highlights) {
+    if (first == null || h.createdAt.isBefore(first)) first = h.createdAt;
+    if (last == null || h.createdAt.isAfter(last)) last = h.createdAt;
+  }
+  return (
+    start: first == null ? null : dateOnly(first),
+    end: last == null ? null : dateOnly(last),
+  );
+}
+
+/// Wirksamer Lesezeitraum: manuell gesetzte Daten gehen vor, sonst der Vorschlag.
+ReadingPeriod effectivePeriod(Book book, Iterable<Highlight> highlights) {
+  final suggested = suggestedPeriod(highlights);
+  return (
+    start: book.startDate == null ? suggested.start : dateOnly(book.startDate!),
+    end: book.endDate == null ? suggested.end : dateOnly(book.endDate!),
+  );
+}
+
+/// Bringt eine Tag-Eingabe in Form: ohne führendes #, ohne Leerraum am Rand.
+String normalizeTag(String raw) => raw.trim().replaceFirst(RegExp(r'^#+\s*'), '');
+
+/// Fügt [raw] zu [tags] hinzu, wenn es (ohne Rücksicht auf Groß-/Kleinschreibung)
+/// noch nicht enthalten ist. Gibt die neue Liste zurück.
+List<String> addTag(List<String> tags, String raw) {
+  final tag = normalizeTag(raw);
+  if (tag.isEmpty) return tags;
+  if (tags.any((t) => t.toLowerCase() == tag.toLowerCase())) return tags;
+  return [...tags, tag];
+}
+
+List<String> _decodeTags(Object? raw) {
+  if (raw is! String || raw.isEmpty) return [];
+  try {
+    return (jsonDecode(raw) as List).whereType<String>().toList();
+  } on FormatException {
+    return [];
+  }
+}
+
+DateTime? _decodeDate(Object? ms) =>
+    ms is int ? DateTime.fromMillisecondsSinceEpoch(ms) : null;

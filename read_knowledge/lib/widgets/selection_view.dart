@@ -1,0 +1,312 @@
+// Markieren von Anfang und Ende einer Passage auf dem Foto.
+// Gesten und Zeichnung stammen aus der getesteten Flutter-Testversion.
+import 'dart:io';
+import 'dart:math' as math;
+
+import 'package:flutter/material.dart';
+
+import '../services/ocr.dart';
+import '../theme.dart';
+
+/// Markierter Bereich: Wortindizes [start] bis [end] (einschließlich), dazu welcher
+/// der beiden Marker gerade aktiv ist, also vom nächsten Tippen oder Ziehen bewegt wird.
+class Selection {
+  const Selection(this.start, this.end, {this.endActive = true});
+  final int start;
+  final int end;
+  final bool endActive;
+
+  /// Setzt den aktiven Marker auf [index]. Wandert er am anderen Marker vorbei,
+  /// tauschen die beiden die Rollen.
+  Selection moveActive(int index) {
+    if (endActive) {
+      return index < start
+          ? Selection(index, start, endActive: false)
+          : Selection(start, index, endActive: true);
+    }
+    return index > end
+        ? Selection(end, index, endActive: true)
+        : Selection(index, end, endActive: false);
+  }
+
+  Selection activate({required bool end}) => Selection(start, this.end, endActive: end);
+
+  /// Die markierten Wörter aus [words].
+  List<Word> wordsIn(List<Word> words) => words.sublist(start, end + 1);
+
+  @override
+  bool operator ==(Object other) =>
+      other is Selection &&
+      other.start == start &&
+      other.end == end &&
+      other.endActive == endActive;
+
+  @override
+  int get hashCode => Object.hash(start, end, endActive);
+}
+
+/// Zeigt das Foto und lässt per Tippen oder Ziehen einen Wortbereich markieren.
+/// Die Markierung selbst gehört dem Aufrufer ([selection], [onChanged]).
+class SelectionView extends StatefulWidget {
+  const SelectionView({
+    super.key,
+    required this.result,
+    required this.selection,
+    required this.onChanged,
+    this.showBoxes = false,
+  });
+
+  final OcrResult result;
+  final Selection? selection;
+  final ValueChanged<Selection> onChanged;
+
+  /// Rahmen aller erkannten Wörter einblenden.
+  final bool showBoxes;
+
+  @override
+  State<SelectionView> createState() => _SelectionViewState();
+}
+
+class _SelectionViewState extends State<SelectionView> {
+  static const double _knobGap = 9; // Abstand des Markerknopfs von der Textzeile
+  static const double _handleReach = 30; // Fangradius eines Markers in Bildschirmpunkten
+
+  bool _dragging = false;
+  Offset _grabOffset = Offset.zero; // vom Finger zur Mitte des bewegten Worts
+  Offset? _downPosition;
+
+  List<Word> get _words => widget.result.words;
+
+  /// Index des Worts, das dem Punkt (Bildkoordinaten) am nächsten liegt.
+  int? _nearestWord(Offset point, {double? maxDistance}) {
+    int? best;
+    var bestDistance = double.infinity;
+    for (var i = 0; i < _words.length; i++) {
+      final box = _words[i].box;
+      final dx = math.max(math.max(box.left - point.dx, point.dx - box.right), 0.0);
+      final dy = math.max(math.max(box.top - point.dy, point.dy - box.bottom), 0.0);
+      final distance = math.sqrt(dx * dx + dy * dy);
+      if (distance < bestDistance) {
+        bestDistance = distance;
+        best = i;
+      }
+    }
+    if (maxDistance != null && bestDistance > maxDistance) return null;
+    return best;
+  }
+
+  /// Trifft der Punkt (Bildschirmkoordinaten im Foto) einen Marker?
+  /// Rückgabe: true = Endmarker, false = Anfangsmarker, null = keiner.
+  bool? _hitHandle(Offset local, double scale) {
+    final selection = widget.selection;
+    if (selection == null) return null;
+    final startBox = _words[selection.start].box;
+    final endBox = _words[selection.end].box;
+    double distanceTo(double x, double top, double bottom, double knobY) {
+      final onLine = Offset(x, local.dy.clamp(top, bottom));
+      return math.min((local - onLine).distance, (local - Offset(x, knobY)).distance);
+    }
+
+    final toStart = distanceTo(
+      startBox.left * scale,
+      startBox.top * scale,
+      startBox.bottom * scale,
+      startBox.top * scale - _knobGap,
+    );
+    final toEnd = distanceTo(
+      endBox.right * scale,
+      endBox.top * scale,
+      endBox.bottom * scale,
+      endBox.bottom * scale + _knobGap,
+    );
+    if (math.min(toStart, toEnd) > _handleReach) return null;
+    return toEnd <= toStart;
+  }
+
+  void _onTap(Offset local, double scale) {
+    final selection = widget.selection;
+    final handle = _hitHandle(local, scale);
+    if (handle != null) {
+      widget.onChanged(selection!.activate(end: handle));
+      return;
+    }
+    final index = _nearestWord(local / scale, maxDistance: 24 / scale);
+    if (index == null) return;
+    widget.onChanged(selection == null ? Selection(index, index) : selection.moveActive(index));
+  }
+
+  void _onDragStart(Offset local, double scale) {
+    final down = _downPosition ?? local;
+    final handle = _hitHandle(down, scale);
+    if (handle != null) {
+      // Marker greifen: Die Markierung folgt dem Finger mit festem Versatz,
+      // damit der Finger das Wort nicht verdecken muss.
+      final selection = widget.selection!.activate(end: handle);
+      final box = _words[handle ? selection.end : selection.start].box;
+      _grabOffset = box.center * scale - down;
+      _dragging = true;
+      widget.onChanged(selection);
+      return;
+    }
+    final index = _nearestWord(down / scale);
+    if (index == null) return;
+    _grabOffset = Offset.zero;
+    _dragging = true;
+    widget.onChanged(Selection(index, index));
+  }
+
+  void _onDragUpdate(Offset local, double scale) {
+    final selection = widget.selection;
+    if (!_dragging || selection == null) return;
+    final index = _nearestWord((local + _grabOffset) / scale);
+    if (index == null) return;
+    final moved = selection.moveActive(index);
+    if (moved != selection) widget.onChanged(moved);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final result = widget.result;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final scale = math.min(
+          constraints.maxWidth / result.imageSize.width,
+          constraints.maxHeight / result.imageSize.height,
+        );
+        final size = result.imageSize * scale;
+        return Center(
+          child: SizedBox(
+            width: size.width,
+            height: size.height,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTapUp: (d) => _onTap(d.localPosition, scale),
+              onPanDown: (d) => _downPosition = d.localPosition,
+              onPanStart: (d) => _onDragStart(d.localPosition, scale),
+              onPanUpdate: (d) => _onDragUpdate(d.localPosition, scale),
+              onPanEnd: (_) => _dragging = false,
+              onPanCancel: () => _dragging = false,
+              child: Stack(
+                fit: StackFit.expand,
+                clipBehavior: Clip.none,
+                children: [
+                  Image.file(File(result.path), fit: BoxFit.fill),
+                  RepaintBoundary(
+                    child: CustomPaint(
+                      painter: SelectionPainter(
+                        words: _words,
+                        scale: scale,
+                        selection: widget.selection,
+                        showBoxes: widget.showBoxes,
+                        knobGap: _knobGap,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// Zeichnet die Markierung als Textmarker-Streifen je Zeile sowie die beiden Marker.
+class SelectionPainter extends CustomPainter {
+  SelectionPainter({
+    required this.words,
+    required this.scale,
+    required this.selection,
+    required this.showBoxes,
+    required this.knobGap,
+  });
+
+  final List<Word> words;
+  final double scale;
+  final Selection? selection;
+  final bool showBoxes;
+  final double knobGap;
+
+  static const _accent = Color(0xFF2962FF);
+
+  Rect _scaled(Rect box) => Rect.fromLTRB(
+        box.left * scale,
+        box.top * scale,
+        box.right * scale,
+        box.bottom * scale,
+      );
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (showBoxes) {
+      final outline = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 0.5
+        ..color = const Color(0x802962FF);
+      for (final word in words) {
+        canvas.drawRect(_scaled(word.box), outline);
+      }
+    }
+
+    final selection = this.selection;
+    if (selection == null) return;
+
+    // Ein durchgehender Streifen je Textzeile statt einzelner Wortkästen.
+    final marker = Paint()..color = highlightYellow.withValues(alpha: 0.42);
+    Rect? band;
+    int? bandLine;
+    void flush() {
+      final rect = band;
+      if (rect != null) {
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(rect.inflate(1), const Radius.circular(2)),
+          marker,
+        );
+      }
+    }
+
+    for (var i = selection.start; i <= selection.end; i++) {
+      final rect = _scaled(words[i].box);
+      final current = band;
+      if (words[i].line == bandLine && current != null) {
+        band = current.expandToInclude(rect);
+      } else {
+        flush();
+        band = rect;
+        bandLine = words[i].line;
+      }
+    }
+    flush();
+
+    final startBox = _scaled(words[selection.start].box);
+    final endBox = _scaled(words[selection.end].box);
+    _drawHandle(canvas, startBox.left, startBox.top, startBox.bottom,
+        startBox.top - knobGap, !selection.endActive);
+    _drawHandle(canvas, endBox.right, endBox.top, endBox.bottom,
+        endBox.bottom + knobGap, selection.endActive);
+  }
+
+  void _drawHandle(
+      Canvas canvas, double x, double top, double bottom, double knobY, bool active) {
+    final line = Paint()
+      ..color = _accent
+      ..strokeWidth = 2
+      ..strokeCap = StrokeCap.round;
+    canvas.drawLine(Offset(x, math.min(top, knobY)), Offset(x, math.max(bottom, knobY)), line);
+    final center = Offset(x, knobY);
+    final radius = active ? 8.0 : 6.0;
+    canvas.drawCircle(center, radius + 1.5, Paint()..color = Colors.white);
+    canvas.drawCircle(center, radius, Paint()..color = _accent);
+    if (!active) {
+      canvas.drawCircle(center, radius - 2.5, Paint()..color = Colors.white);
+    }
+  }
+
+  @override
+  bool shouldRepaint(SelectionPainter old) =>
+      old.words != words ||
+      old.scale != scale ||
+      old.selection != selection ||
+      old.showBoxes != showBoxes;
+}
