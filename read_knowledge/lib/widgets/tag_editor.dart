@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../data/models.dart';
 import '../l10n/l10n.dart';
+import 'text_menu.dart';
 
 /// Tags als Chips mit Eingabefeld. Während der Eingabe werden bereits anderswo
 /// vergebene Tags zum Antippen vorgeschlagen.
@@ -88,6 +89,7 @@ class TagEditorState extends State<TagEditor> {
             ),
           ),
         TextField(
+          contextMenuBuilder: menuWithoutScanText,
           controller: _controller,
           focusNode: _focusNode,
           textInputAction: TextInputAction.done,

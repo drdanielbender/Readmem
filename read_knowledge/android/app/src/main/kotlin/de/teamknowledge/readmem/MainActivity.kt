@@ -1,4 +1,4 @@
-package app.readknowledge.read_knowledge
+package de.teamknowledge.readmem
 
 import io.flutter.embedding.android.FlutterActivity
 

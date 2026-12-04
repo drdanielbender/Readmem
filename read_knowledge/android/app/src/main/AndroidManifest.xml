@@ -4,7 +4,7 @@
     <!-- Die App laeuft auch auf Geraeten ohne Kamera (Foto aus der Mediathek). -->
     <uses-feature android:name="android.hardware.camera" android:required="false"/>
     <application
-        android:label="Read Knowledge"
+        android:label="Readmem"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

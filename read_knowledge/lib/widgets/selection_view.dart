@@ -80,6 +80,8 @@ class SelectionView extends StatefulWidget {
     required this.selection,
     required this.onChanged,
     this.showBoxes = false,
+    this.locked = false,
+    this.onLockedTouch,
   });
 
   final OcrResult result;
@@ -88,6 +90,11 @@ class SelectionView extends StatefulWidget {
 
   /// Rahmen aller erkannten Wörter einblenden.
   final bool showBoxes;
+
+  /// Gesperrt: Tippen und Ziehen ändern die Markierung nicht. Die Berührung
+  /// ruft stattdessen [onLockedTouch] auf, etwa um eine Textbearbeitung zu beenden.
+  final bool locked;
+  final VoidCallback? onLockedTouch;
 
   @override
   State<SelectionView> createState() => _SelectionViewState();
@@ -100,6 +107,12 @@ class _SelectionViewState extends State<SelectionView> {
   bool _dragging = false;
   Offset _grabOffset = Offset.zero; // vom Finger zur Mitte des bewegten Worts
   Offset? _downPosition;
+  bool _touchLocked = false; // Stand bei Berührungsbeginn; s. [SelectionView.locked]
+
+  /// Markierung während des Ziehens. Sie liegt hier, nicht allein im Elternteil,
+  /// weil das Elternteil erst im nächsten Bild neu baut: Zwischen zwei Berührungs-
+  /// ereignissen wäre sonst die alte Markierung die Grundlage der Rechnung.
+  Selection? _drag;
 
   List<Word> get _words => widget.result.words;
 
@@ -121,11 +134,8 @@ class _SelectionViewState extends State<SelectionView> {
     return best;
   }
 
-  /// Trifft der Punkt (Bildschirmkoordinaten im Foto) einen Marker?
-  /// Rückgabe: true = Endmarker, false = Anfangsmarker, null = keiner.
-  bool? _hitHandle(Offset local, double scale) {
-    final selection = widget.selection;
-    if (selection == null) return null;
+  /// Abstand des Punktes (Bildschirmpunkte im Foto) zu Anfangs- und Endmarker.
+  ({double start, double end}) _handleDistances(Offset local, double scale, Selection selection) {
     final startBox = _words[selection.start].box;
     final endBox = _words[selection.end].box;
     double distanceTo(double x, double top, double bottom, double knobY) {
@@ -133,20 +143,30 @@ class _SelectionViewState extends State<SelectionView> {
       return math.min((local - onLine).distance, (local - Offset(x, knobY)).distance);
     }
 
-    final toStart = distanceTo(
-      startBox.left * scale,
-      startBox.top * scale,
-      startBox.bottom * scale,
-      startBox.top * scale - _knobGap,
+    return (
+      start: distanceTo(
+        startBox.left * scale,
+        startBox.top * scale,
+        startBox.bottom * scale,
+        startBox.top * scale - _knobGap,
+      ),
+      end: distanceTo(
+        endBox.right * scale,
+        endBox.top * scale,
+        endBox.bottom * scale,
+        endBox.bottom * scale + _knobGap,
+      ),
     );
-    final toEnd = distanceTo(
-      endBox.right * scale,
-      endBox.top * scale,
-      endBox.bottom * scale,
-      endBox.bottom * scale + _knobGap,
-    );
-    if (math.min(toStart, toEnd) > _handleReach) return null;
-    return toEnd <= toStart;
+  }
+
+  /// Trifft der Punkt einen Marker (zum Antippen)?
+  /// Rückgabe: true = Endmarker, false = Anfangsmarker, null = keiner.
+  bool? _hitHandle(Offset local, double scale) {
+    final selection = widget.selection;
+    if (selection == null) return null;
+    final d = _handleDistances(local, scale, selection);
+    if (math.min(d.start, d.end) > _handleReach) return null;
+    return d.end <= d.start;
   }
 
   void _onTap(Offset local, double scale) {
@@ -163,13 +183,18 @@ class _SelectionViewState extends State<SelectionView> {
 
   void _onDragStart(Offset local, double scale) {
     final down = _downPosition ?? local;
-    final handle = _hitHandle(down, scale);
-    if (handle != null) {
+    final current = widget.selection;
+    if (current != null) {
+      // Bei bestehender Markierung greift der Griff immer den näheren Marker,
+      // auch wenn der Finger ihn knapp verfehlt. Sonst begänne eine neue
+      // Markierung am Griffpunkt und der Endmarker wanderte mit.
+      final d = _handleDistances(down, scale, current);
+      final selection = current.activate(end: d.end <= d.start);
       // Marker greifen: Die Markierung folgt dem Finger mit festem Versatz,
       // damit der Finger das Wort nicht verdecken muss.
-      final selection = widget.selection!.activate(end: handle);
-      final box = _words[handle ? selection.end : selection.start].box;
+      final box = _words[selection.endActive ? selection.end : selection.start].box;
       _grabOffset = box.center * scale - down;
+      _drag = selection;
       setState(() => _dragging = true);
       widget.onChanged(selection);
       return;
@@ -177,11 +202,16 @@ class _SelectionViewState extends State<SelectionView> {
     final index = _nearestWord(down / scale);
     if (index == null) return;
     _grabOffset = Offset.zero;
+    _drag = Selection(index, index);
     setState(() => _dragging = true);
-    widget.onChanged(Selection(index, index));
+    widget.onChanged(_drag!);
   }
 
+  /// Berührung bei gesperrter Ansicht: Die Markierung bleibt unverändert.
+  void _lockedTouch() => widget.onLockedTouch?.call();
+
   void _onDragEnd() {
+    _drag = null;
     if (_dragging) setState(() => _dragging = false);
   }
 
@@ -219,12 +249,14 @@ class _SelectionViewState extends State<SelectionView> {
   }
 
   void _onDragUpdate(Offset local, double scale) {
-    final selection = widget.selection;
+    final selection = _drag;
     if (!_dragging || selection == null) return;
     final index = _nearestWord((local + _grabOffset) / scale);
     if (index == null) return;
     final moved = selection.moveActive(index);
-    if (moved != selection) widget.onChanged(moved);
+    if (moved == selection) return;
+    _drag = moved;
+    widget.onChanged(moved);
   }
 
   @override
@@ -252,9 +284,16 @@ class _SelectionViewState extends State<SelectionView> {
             height: size.height,
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
-              onTapUp: (d) => _onTap(d.localPosition, scale),
-              onPanDown: (d) => _downPosition = d.localPosition,
-              onPanStart: (d) => _onDragStart(d.localPosition, scale),
+              // Der Sperrzustand wird beim Niederdrücken festgehalten: Eine
+              // Textbearbeitung nimmt den Fokus beim Antippen schon vorher weg.
+              onTapDown: (_) => _touchLocked = widget.locked,
+              onTapUp: (d) => _touchLocked ? _lockedTouch() : _onTap(d.localPosition, scale),
+              onPanDown: (d) {
+                _downPosition = d.localPosition;
+                _touchLocked = widget.locked;
+              },
+              onPanStart: (d) =>
+                  _touchLocked ? _lockedTouch() : _onDragStart(d.localPosition, scale),
               onPanUpdate: (d) => _onDragUpdate(d.localPosition, scale),
               onPanEnd: (_) => _onDragEnd(),
               onPanCancel: _onDragEnd,
@@ -301,7 +340,7 @@ class SelectionPainter extends CustomPainter {
   final bool showBoxes;
   final double knobGap;
 
-  static const _accent = Color(0xFF2962FF);
+  static const _accent = highlightColor;
 
   Rect _scaled(Rect box) => Rect.fromLTRB(
         box.left * scale,
@@ -326,7 +365,7 @@ class SelectionPainter extends CustomPainter {
     if (selection == null) return;
 
     // Ein durchgehender Streifen je Textzeile statt einzelner Wortkästen.
-    final marker = Paint()..color = highlightYellow.withValues(alpha: 0.42);
+    final marker = Paint()..color = highlightColor.withValues(alpha: 0.3);
     Rect? band;
     int? bandLine;
     void flush() {

@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Readmem Brand Guidelines</title>
+<style>
+/* Manrope from the app itself (read_knowledge/assets/fonts), so this file needs no network. */
+@font-face{font-family:Manrope;font-weight:300;src:url(../../read_knowledge/assets/fonts/Manrope-Light.ttf)}
+@font-face{font-family:Manrope;font-weight:400;src:url(../../read_knowledge/assets/fonts/Manrope-Regular.ttf)}
+@font-face{font-family:Manrope;font-weight:500;src:url(../../read_knowledge/assets/fonts/Manrope-Medium.ttf)}
+@font-face{font-family:Manrope;font-weight:600;src:url(../../read_knowledge/assets/fonts/Manrope-SemiBold.ttf)}
+@font-face{font-family:Manrope;font-weight:700;src:url(../../read_knowledge/assets/fonts/Manrope-Bold.ttf)}
+@font-face{font-family:Manrope;font-weight:800;src:url(../../read_knowledge/assets/fonts/Manrope-ExtraBold.ttf)}
+@page{size:1920px 1080px;margin:0}
+:root{
+  --paper:#F6F3EE;--evergreen:#091E05;--brick:#AD2E24;--brickL:#D9574B;--sky:#A5C4D4;--steel:#8499B1;--lav:#7B6D8D;
+  /* light mode */
+  --l-bg:#F6F3EE;--l-card:#FFFFFF;--l-raised:#ECE7DF;--l-text:#091E05;--l-muted:#5D6559;--l-line:#E3DDD3;
+  /* dark mode, Ink Paper */
+  --d-bg:#161412;--d-card:#211E1B;--d-raised:#2E2A26;--d-text:#F1EDE6;--d-muted:#ABA49A;--d-line:#3A3631;--d-tag:#3A3631;--d-tagfg:#E8E2D8;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#888;font-family:Manrope}
+.page{width:1920px;height:1080px;position:relative;overflow:hidden;page-break-after:always;break-after:page;padding:110px 120px;background:var(--l-bg);color:var(--l-text)}
+.page.dark{background:var(--d-bg);color:var(--d-text)}
+.kicker{font-weight:600;font-size:22px;letter-spacing:.12em;text-transform:uppercase;color:var(--l-muted);margin-bottom:22px}
+.dark .kicker{color:var(--d-muted)}
+h1{font-weight:700;font-size:84px;letter-spacing:-2px;line-height:1.05}
+.lead{font-weight:400;font-size:28px;line-height:1.5;color:var(--l-muted);max-width:760px;margin-top:22px}
+.dark .lead{color:var(--d-muted)}
+.foot{position:absolute;left:120px;right:120px;bottom:56px;display:flex;justify-content:space-between;font-weight:500;font-size:18px;color:var(--l-muted)}
+.dark .foot{color:var(--d-muted)}
+.foot img{height:26px}
+.sw-name{font-weight:700;font-size:24px;margin-top:18px}
+.sw-hex{font-weight:500;font-size:22px;margin-top:4px;font-variant-numeric:tabular-nums}
+.sw-role{font-weight:400;font-size:20px;line-height:1.4;margin-top:6px;color:var(--l-muted)}
+.dark .sw-role{color:var(--d-muted)}
+.chip{display:inline-block;width:100%;border-radius:18px}
+.outline{box-shadow:inset 0 0 0 2px var(--l-line)}
+.dark .outline{box-shadow:inset 0 0 0 2px var(--d-line)}
+/* app-like samples */
+.qcard{display:flex;border-radius:24px;overflow:hidden}
+.qcard i{width:10px;flex:none;background:var(--brick)}
+.qcard .in{padding:30px 34px 26px}
+.quote{font-weight:500;font-size:34px;line-height:1.55;letter-spacing:-.3px}
+.meta{display:flex;gap:12px;align-items:center;margin-top:16px;font-weight:400;font-size:24px}
+.tag{font-weight:600;font-size:22px;border-radius:999px;padding:4px 18px}
+.btn{display:inline-block;font-weight:700;font-size:28px;border-radius:24px;padding:22px 34px;background:var(--brick);color:var(--paper)}
+</style></head><body>
+
+<!-- 1 · Cover -->
+<section class="page" style="display:flex;flex-direction:column;justify-content:center">
+  <img src="readmem-wordmark.png" style="width:1060px;margin-left:-30px">
+  <div style="font-weight:700;font-size:64px;letter-spacing:-1.5px;margin-top:40px">Brand guidelines</div>
+  <div class="lead" style="max-width:none">Colours and typography as used in the app &nbsp;·&nbsp; v0.1.10 &nbsp;·&nbsp; November 2026</div>
+  <img src="readmem-icon.png" style="position:absolute;right:120px;top:110px;width:150px;border-radius:34px">
+</section>
+
+<!-- 2 · Logo and app icon -->
+<section class="page">
+  <div class="kicker">01 · Logo</div>
+  <h1>Logo and app icon</h1>
+  <div style="display:grid;grid-template-columns:1fr 1fr 360px;gap:36px;margin-top:50px">
+    <div>
+      <div class="chip outline" style="height:330px;background:var(--l-bg);display:flex;align-items:center;justify-content:center"><img src="readmem-wordmark.png" style="width:470px"></div>
+      <div class="sw-name">On light</div>
+      <div class="sw-role">“read” Evergreen #091E05 · “mem” Brick #AD2E24</div>
+    </div>
+    <div>
+      <div class="chip" style="height:330px;background:var(--d-bg);display:flex;align-items:center;justify-content:center"><img src="readmem-wordmark-dark.png" style="width:470px"></div>
+      <div class="sw-name">On dark</div>
+      <div class="sw-role">“read” #F1EDE6 · “mem” Brick light #D9574B</div>
+    </div>
+    <div>
+      <img src="readmem-icon.png" style="width:330px;height:330px;border-radius:74px;display:block">
+      <div class="sw-name">App icon</div>
+      <div class="sw-role">Paper quotation mark on Brick #AD2E24. Delivered full-bleed; iOS and Android round the corners.</div>
+    </div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:36px;margin-top:40px;font-size:23px;line-height:1.45">
+    <div><b style="font-weight:700">Wordmark</b><br>“read” Manrope Light 300, “mem” Manrope SemiBold 600, letter spacing −4.5 %, always lowercase, one word.</div>
+    <div><b style="font-weight:700">Clear space</b><br>Keep at least the height of the “m” free around the wordmark. Never stretch, outline or recolour it.</div>
+    <div><b style="font-weight:700">Icon</b><br>Manrope Bold quotation mark, centred on its ink, about 46 % of the icon width.</div>
+  </div>
+  <div class="foot"><span>Readmem · Brand guidelines</span><span>2</span></div>
+</section>
+
+<!-- 3 · Core palette -->
+<section class="page">
+  <div class="kicker">02 · Colour</div>
+  <h1>Core palette</h1>
+  <p class="lead">Seven colours. Brick is the one strong accent; the soft blues and lavender are surfaces, never text.</p>
+  <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:22px;margin-top:64px">
+    <div><div class="chip outline" style="height:330px;background:#F6F3EE"></div><div class="sw-name">Paper</div><div class="sw-hex">#F6F3EE</div><div class="sw-role">Light background, text on red</div></div>
+    <div><div class="chip" style="height:330px;background:#091E05"></div><div class="sw-name">Evergreen</div><div class="sw-hex">#091E05</div><div class="sw-role">Text on light, logo “read”</div></div>
+    <div><div class="chip" style="height:330px;background:#AD2E24"></div><div class="sw-name">Brick</div><div class="sw-hex">#AD2E24</div><div class="sw-role">Main red: buttons, highlights, icon, red text on light</div></div>
+    <div><div class="chip" style="height:330px;background:#D9574B"></div><div class="sw-name">Brick light</div><div class="sw-hex">#D9574B</div><div class="sw-role">Red text on dark only</div></div>
+    <div><div class="chip" style="height:330px;background:#A5C4D4"></div><div class="sw-name">Pale Sky</div><div class="sw-hex">#A5C4D4</div><div class="sw-role">Tags on light</div></div>
+    <div><div class="chip" style="height:330px;background:#8499B1"></div><div class="sw-name">Cool Steel</div><div class="sw-hex">#8499B1</div><div class="sw-role">Supporting surfaces</div></div>
+    <div><div class="chip" style="height:330px;background:#7B6D8D"></div><div class="sw-name">Dusty Lavender</div><div class="sw-hex">#7B6D8D</div><div class="sw-role">Supporting accent</div></div>
+  </div>
+  <div class="foot"><span>Readmem · Brand guidelines</span><span>3</span></div>
+</section>
+
+<!-- 4 · Light mode -->
+<section class="page">
+  <div class="kicker">03 · Colour in the app</div>
+  <h1>Light mode</h1>
+  <div style="display:grid;grid-template-columns:1fr 600px;gap:70px;margin-top:56px">
+    <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:20px 18px">
+      <div><div class="chip outline" style="height:120px;background:#F6F3EE"></div><div class="sw-name">Background</div><div class="sw-hex">#F6F3EE</div></div>
+      <div><div class="chip outline" style="height:120px;background:#FFFFFF"></div><div class="sw-name">Cards</div><div class="sw-hex">#FFFFFF</div></div>
+      <div><div class="chip" style="height:120px;background:#ECE7DF"></div><div class="sw-name">Raised</div><div class="sw-hex">#ECE7DF</div></div>
+      <div><div class="chip" style="height:120px;background:#091E05"></div><div class="sw-name">Text</div><div class="sw-hex">#091E05</div></div>
+      <div><div class="chip" style="height:120px;background:#5D6559"></div><div class="sw-name">Secondary text</div><div class="sw-hex">#5D6559</div></div>
+      <div><div class="chip" style="height:120px;background:#E3DDD3"></div><div class="sw-name">Borders</div><div class="sw-hex">#E3DDD3</div></div>
+      <div><div class="chip" style="height:120px;background:#AD2E24"></div><div class="sw-name">Red text</div><div class="sw-hex">#AD2E24</div></div>
+      <div><div class="chip" style="height:120px;background:#AD2E24;display:flex;align-items:center;justify-content:center;color:#F6F3EE;font-weight:700;font-size:24px">Aa</div><div class="sw-name">Buttons</div><div class="sw-hex">#AD2E24 / #F6F3EE</div></div>
+      <div><div class="chip" style="height:120px;background:#A5C4D4;display:flex;align-items:center;justify-content:center;color:#091E05;font-weight:600;font-size:24px">Aa</div><div class="sw-name">Tags</div><div class="sw-hex">#A5C4D4 / #091E05</div></div>
+      <div><div class="chip outline" style="height:120px;background:#FFFFFF;display:flex"><span style="width:12px;background:#AD2E24;border-radius:18px 0 0 18px"></span></div><div class="sw-name">Highlight stripe</div><div class="sw-hex">#AD2E24</div></div>
+    </div>
+    <div>
+      <div style="font-weight:700;font-size:44px;letter-spacing:-1px">Der Zauberberg</div>
+      <div style="font-size:26px;color:var(--l-muted);margin-top:6px">Thomas Mann · 1924</div>
+      <div class="qcard outline" style="background:#fff;margin-top:30px"><i></i><div class="in"><p class="quote" style="color:#091E05">„Die Zeit ist ein Geheimnis – wesenlos und allmächtig.“</p><div class="meta" style="color:#5D6559">S. 742 <span class="tag" style="background:#A5C4D4;color:#091E05">Zeit</span></div></div></div>
+      <div style="font-weight:600;font-size:22px;letter-spacing:.06em;text-transform:uppercase;color:#AD2E24;margin-top:34px">Privacy</div>
+      <div style="margin-top:26px"><span class="btn">+ Add book</span></div>
+    </div>
+  </div>
+  <div class="foot"><span>Readmem · Brand guidelines</span><span>4</span></div>
+</section>
+
+<!-- 5 · Dark mode -->
+<section class="page dark">
+  <div class="kicker">03 · Colour in the app</div>
+  <h1>Dark mode · Ink Paper</h1>
+  <div style="display:grid;grid-template-columns:1fr 600px;gap:70px;margin-top:56px">
+    <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:20px 18px">
+      <div><div class="chip outline" style="height:120px;background:#161412"></div><div class="sw-name">Background</div><div class="sw-hex">#161412</div></div>
+      <div><div class="chip" style="height:120px;background:#211E1B"></div><div class="sw-name">Cards</div><div class="sw-hex">#211E1B</div></div>
+      <div><div class="chip" style="height:120px;background:#2E2A26"></div><div class="sw-name">Raised</div><div class="sw-hex">#2E2A26</div></div>
+      <div><div class="chip" style="height:120px;background:#F1EDE6"></div><div class="sw-name">Text</div><div class="sw-hex">#F1EDE6</div></div>
+      <div><div class="chip" style="height:120px;background:#ABA49A"></div><div class="sw-name">Secondary text</div><div class="sw-hex">#ABA49A</div></div>
+      <div><div class="chip" style="height:120px;background:#3A3631"></div><div class="sw-name">Borders</div><div class="sw-hex">#3A3631</div></div>
+      <div><div class="chip" style="height:120px;background:#D9574B"></div><div class="sw-name">Red text</div><div class="sw-hex">#D9574B</div></div>
+      <div><div class="chip" style="height:120px;background:#AD2E24;display:flex;align-items:center;justify-content:center;color:#F6F3EE;font-weight:700;font-size:24px">Aa</div><div class="sw-name">Buttons</div><div class="sw-hex">#AD2E24 / #F6F3EE</div></div>
+      <div><div class="chip" style="height:120px;background:#3A3631;display:flex;align-items:center;justify-content:center;color:#E8E2D8;font-weight:600;font-size:24px">Aa</div><div class="sw-name">Tags</div><div class="sw-hex">#3A3631 / #E8E2D8</div></div>
+      <div><div class="chip" style="height:120px;background:#211E1B;display:flex"><span style="width:12px;background:#AD2E24;border-radius:18px 0 0 18px"></span></div><div class="sw-name">Highlight stripe</div><div class="sw-hex">#AD2E24</div></div>
+    </div>
+    <div>
+      <div style="font-weight:700;font-size:44px;letter-spacing:-1px">Der Zauberberg</div>
+      <div style="font-size:26px;color:var(--d-muted);margin-top:6px">Thomas Mann · 1924</div>
+      <div class="qcard outline" style="background:#211E1B;margin-top:30px"><i></i><div class="in"><p class="quote" style="color:#F1EDE6">„Die Zeit ist ein Geheimnis – wesenlos und allmächtig.“</p><div class="meta" style="color:#ABA49A">S. 742 <span class="tag" style="background:#3A3631;color:#E8E2D8">Zeit</span></div></div></div>
+      <div style="font-weight:600;font-size:22px;letter-spacing:.06em;text-transform:uppercase;color:#D9574B;margin-top:34px">Privacy</div>
+      <div style="margin-top:26px"><span class="btn">+ Add book</span></div>
+    </div>
+  </div>
+  <div class="foot"><span>Readmem · Brand guidelines</span><span>5</span></div>
+</section>
+
+<!-- 6 · Typography -->
+<section class="page">
+  <div class="kicker">04 · Typography</div>
+  <div style="display:grid;grid-template-columns:560px 1fr;gap:90px">
+    <div>
+      <h1>Manrope</h1>
+      <p class="lead">One typeface for the logo and the whole app, light and dark. Shipped inside the app, never loaded from the web.</p>
+      <div style="font-size:150px;font-weight:700;letter-spacing:-4px;line-height:1;margin-top:60px">Aa</div>
+      <div style="display:flex;gap:22px;margin-top:26px;font-size:30px">
+        <span style="font-weight:300">Light</span><span style="font-weight:400">Regular</span><span style="font-weight:500">Medium</span><span style="font-weight:600">SemiBold</span><span style="font-weight:700">Bold</span>
+      </div>
+      <div style="font-size:22px;color:var(--l-muted);margin-top:14px">Weights 300–800 · SIL Open Font License</div>
+    </div>
+    <div style="display:flex;flex-direction:column">
+      <div style="display:grid;grid-template-columns:300px 1fr;gap:30px;padding:26px 0;border-bottom:2px solid var(--l-line)">
+        <div><div class="sw-name" style="margin:0">Headings</div><div class="sw-role">Bold 700 · spacing −0.6</div></div>
+        <div style="font-weight:700;font-size:56px;letter-spacing:-1.4px;line-height:1.1">Der Zauberberg</div>
+      </div>
+      <div style="display:grid;grid-template-columns:300px 1fr;gap:30px;padding:26px 0;border-bottom:2px solid var(--l-line)">
+        <div><div class="sw-name" style="margin:0">Screen titles</div><div class="sw-role">SemiBold 600 · 17 pt</div></div>
+        <div style="font-weight:600;font-size:36px">Settings</div>
+      </div>
+      <div style="display:grid;grid-template-columns:300px 1fr;gap:30px;padding:26px 0;border-bottom:2px solid var(--l-line)">
+        <div><div class="sw-name" style="margin:0">Quotes</div><div class="sw-role">Medium 500 · 17 pt · line height 1.55 · spacing −0.15</div></div>
+        <div class="quote">„Die Zeit ist ein Geheimnis – wesenlos und allmächtig.“</div>
+      </div>
+      <div style="display:grid;grid-template-columns:300px 1fr;gap:30px;padding:26px 0;border-bottom:2px solid var(--l-line)">
+        <div><div class="sw-name" style="margin:0">Body</div><div class="sw-role">Regular 400</div></div>
+        <div style="font-weight:400;font-size:30px;line-height:1.5">Photos, recognised text and notes stay on this device.</div>
+      </div>
+      <div style="display:grid;grid-template-columns:300px 1fr;gap:30px;padding:26px 0">
+        <div><div class="sw-name" style="margin:0">Labels and tags</div><div class="sw-role">SemiBold 600 · 12–13 pt</div></div>
+        <div style="display:flex;gap:14px;align-items:center"><span class="tag" style="background:#A5C4D4;color:#091E05">Zeit</span><span class="tag" style="background:#A5C4D4;color:#091E05">Erinnerung</span><span style="font-weight:600;font-size:22px;color:#AD2E24;letter-spacing:.06em;text-transform:uppercase">Privacy</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Readmem · Brand guidelines</span><span>6</span></div>
+</section>
+
+<!-- 7 · Typography in light and dark -->
+<section class="page" style="padding:0;display:grid;grid-template-columns:1fr 1fr">
+  <div style="padding:110px 100px 110px 120px;background:var(--l-bg);color:var(--l-text)">
+    <div class="kicker">Light mode</div>
+    <div style="font-weight:700;font-size:64px;letter-spacing:-1.6px;margin-top:20px">Der Zauberberg</div>
+    <div style="font-size:30px;color:#5D6559;margin-top:8px">Thomas Mann · 1924</div>
+    <div class="qcard outline" style="background:#fff;margin-top:44px"><i></i><div class="in"><p class="quote" style="color:#091E05">„Man ist so jung, wie man sich fühlt, und so alt, wie man sich erinnert.“</p><div class="meta" style="color:#5D6559">S. 118 <span class="tag" style="background:#A5C4D4;color:#091E05">Erinnerung</span></div></div></div>
+    <div style="font-weight:600;font-size:22px;letter-spacing:.06em;text-transform:uppercase;color:#AD2E24;margin-top:44px">Privacy</div>
+    <div style="font-size:26px;line-height:1.5;margin-top:10px;color:#091E05">Photos, recognised text and notes stay on this device.</div>
+  </div>
+  <div style="padding:110px 120px 110px 100px;background:var(--d-bg);color:var(--d-text)">
+    <div class="kicker" style="color:#ABA49A">Dark mode · Ink Paper</div>
+    <div style="font-weight:700;font-size:64px;letter-spacing:-1.6px;margin-top:20px">Der Zauberberg</div>
+    <div style="font-size:30px;color:#ABA49A;margin-top:8px">Thomas Mann · 1924</div>
+    <div class="qcard" style="background:#211E1B;box-shadow:inset 0 0 0 2px #3A3631;margin-top:44px"><i></i><div class="in"><p class="quote" style="color:#F1EDE6">„Man ist so jung, wie man sich fühlt, und so alt, wie man sich erinnert.“</p><div class="meta" style="color:#ABA49A">S. 118 <span class="tag" style="background:#3A3631;color:#E8E2D8">Erinnerung</span></div></div></div>
+    <div style="font-weight:600;font-size:22px;letter-spacing:.06em;text-transform:uppercase;color:#D9574B;margin-top:44px">Privacy</div>
+    <div style="font-size:26px;line-height:1.5;margin-top:10px;color:#F1EDE6">Photos, recognised text and notes stay on this device.</div>
+  </div>
+</section>
+
+<!-- 8 · Contrast rules -->
+<section class="page">
+  <div class="kicker">05 · Rules</div>
+  <h1>Contrast rules</h1>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:80px;margin-top:60px">
+    <div>
+      <div style="font-weight:700;font-size:26px;letter-spacing:.08em;margin-bottom:24px">DO</div>
+      <div style="display:grid;grid-template-columns:330px 1fr;gap:20px 30px;align-items:center">
+        <div class="chip outline" style="height:110px;background:#F6F3EE;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:34px;color:#AD2E24">Privacy</div>
+        <div style="font-size:24px;line-height:1.4"><b style="font-weight:700">5.9 : 1</b> · Brick #AD2E24 text on Paper</div>
+        <div class="chip" style="height:110px;background:#161412;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:34px;color:#D9574B">Privacy</div>
+        <div style="font-size:24px;line-height:1.4"><b style="font-weight:700">4.7 : 1</b> · Brick light #D9574B text on Ink Paper</div>
+        <div class="chip" style="height:110px;background:#AD2E24;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:34px;color:#F6F3EE">+ Add book</div>
+        <div style="font-size:24px;line-height:1.4"><b style="font-weight:700">5.9 : 1</b> · Paper text on Brick buttons, in both modes</div>
+      </div>
+    </div>
+    <div>
+      <div style="font-weight:700;font-size:26px;letter-spacing:.08em;margin-bottom:24px;color:#AD2E24">DON’T</div>
+      <div style="display:grid;grid-template-columns:330px 1fr;gap:20px 30px;align-items:center">
+        <div class="chip" style="height:110px;background:#161412;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:34px;color:#AD2E24">Privacy</div>
+        <div style="font-size:24px;line-height:1.4"><b style="font-weight:700">2.8 : 1</b> · Brick #AD2E24 as text on dark. Use Brick light instead.</div>
+        <div class="chip" style="height:110px;background:#F6F3EE;box-shadow:inset 0 0 0 2px #E3DDD3;display:flex;align-items:center;justify-content:center;gap:24px;font-weight:700;font-size:34px"><span style="color:#A5C4D4">Sky</span><span style="color:#8499B1">Steel</span><span style="color:#7B6D8D">Lav.</span></div>
+        <div style="font-size:24px;line-height:1.4">Pale Sky, Cool Steel and Dusty Lavender are for surfaces and tags, never for text.</div>
+        <div class="chip" style="height:110px;background:#F6F3EE;box-shadow:inset 0 0 0 2px #E3DDD3;display:flex;align-items:center;justify-content:center"><span style="font-weight:800;font-size:40px;letter-spacing:2px;color:#091E05">READ <span style="color:#AD2E24">MEM</span></span></div>
+        <div style="font-size:24px;line-height:1.4">Never retype or restyle the wordmark: always use the logo file. Manrope is the only typeface.</div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Readmem · Brand guidelines</span><span>8</span></div>
+</section>
+</body></html>

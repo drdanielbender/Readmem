@@ -10,7 +10,7 @@ class AppLocalizationsEs extends AppLocalizations {
   AppLocalizationsEs([String locale = 'es']) : super(locale);
 
   @override
-  String get appTitle => 'Read Knowledge';
+  String get appTitle => 'Readmem';
 
   @override
   String get libraryTitle => 'Biblioteca';
@@ -50,9 +50,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get searchRetry => 'Reintentar';
-
-  @override
-  String get searchMoreGoogle => '¿No aparece? Buscar también en Google Books';
 
   @override
   String get searchInLibrary => 'En tu biblioteca';
@@ -143,6 +140,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get resetSelection => 'Restablecer';
 
   @override
+  String get nextPage => 'Otra página';
+
+  @override
   String get showWordBoxes => 'Mostrar palabras reconocidas';
 
   @override
@@ -231,7 +231,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get privacyBody =>
-      'Las fotos, el texto reconocido, los subrayados y las notas permanecen en este dispositivo. Solo al buscar un libro se envía el término de búsqueda a la base de datos (Open Library y, si está activado, Google Books).';
+      'Las fotos, el texto reconocido, los subrayados y las notas permanecen en este dispositivo. Solo al buscar un libro se envía el término de búsqueda a la base de datos (Open Library y la Biblioteca Nacional de Alemania).';
 
   @override
   String highlightCount(int count) {
@@ -273,5 +273,79 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String pageShort(int page) {
     return 'pág. $page';
+  }
+
+  @override
+  String get librarySort => 'Ordenar';
+
+  @override
+  String get sortRecent => 'Usados recientemente';
+
+  @override
+  String get sortAdded => 'Añadidos recientemente';
+
+  @override
+  String get sortTitle => 'Título (A–Z)';
+
+  @override
+  String get sortAuthor => 'Autor por apellido (A–Z)';
+
+  @override
+  String get sortHighlights => 'Más subrayados';
+
+  @override
+  String get scanBarcode => 'Escanear código de barras';
+
+  @override
+  String get scanTitle => 'Escanear el código ISBN';
+
+  @override
+  String get scanHint =>
+      'Coloca el código de barras de la contraportada dentro del marco.';
+
+  @override
+  String get scanNotIsbn =>
+      'No es un código ISBN. Busca el código que empieza por 978 o 979.';
+
+  @override
+  String get scanUnavailable =>
+      'La cámara no está disponible. Escribe el ISBN en el campo de búsqueda.';
+
+  @override
+  String get scanPermissionDenied =>
+      'Para escanear, la app necesita acceso a la cámara. Permítelo en los ajustes del teléfono o escribe el ISBN en el campo de búsqueda.';
+
+  @override
+  String get torchOn => 'Encender la luz';
+
+  @override
+  String get torchOff => 'Apagar la luz';
+
+  @override
+  String librarySearchDatabase(String query) {
+    return 'Buscar «$query» en la base de datos';
+  }
+
+  @override
+  String get share => 'Compartir';
+
+  @override
+  String get shareTitle => 'Compartir subrayado';
+
+  @override
+  String get shareIncludeNote => 'Incluir mi nota';
+
+  @override
+  String get shareIncludeNoteHint =>
+      'Si no, solo se comparte el texto marcado.';
+
+  @override
+  String shareQuote(String text) {
+    return '«$text»';
+  }
+
+  @override
+  String shareFooter(String app) {
+    return 'vía $app';
   }
 }

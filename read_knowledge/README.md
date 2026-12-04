@@ -1,4 +1,4 @@
-# Read Knowledge
+# Readmem
 
 App für Android und iOS (Flutter): Highlights aus Büchern per Foto festhalten.
 Dies ist die Basisversion (MVP). Sie baut auf der getesteten Testversion
@@ -13,11 +13,19 @@ Dies ist die Basisversion (MVP). Sie baut auf der getesteten Testversion
   E-Reader-Display fotografieren (oder ein Foto wählen). Der Text wird auf dem
   Gerät erkannt, Anfang und Ende werden markiert; beim Ziehen eines Markers
   zeigt eine Lupe die Stelle unter dem Finger. Der markierte Text lässt sich
-  schon in der Vorschau korrigieren. Dazu optional Seitenzahl, Notiz und Tags.
-  Am Zeilenende getrennte Wörter werden wieder zusammengesetzt.
+  schon in der Vorschau korrigieren; ein Tippen aufs Bild beendet diese
+  Bearbeitung, ohne die Markierung zu verändern. „Zurücksetzen“ verwirft das
+  Foto und öffnet die Kamera neu. Mit „+ Weitere Seite“ bleibt die Passage
+  stehen und die nächste Seite wird fotografiert, so entsteht ein Highlight
+  über mehrere Seiten. Dazu optional Seitenzahl, Notiz und Tags. Am Zeilenende
+  getrennte Wörter werden wieder zusammengesetzt.
 - **Buch-Metadaten:** Notiz und Tags zum Buch, Beginn und Ende der Lektüre.
   Die Daten werden aus dem ersten und letzten Highlight vorgeschlagen und
   lassen sich von Hand setzen.
+- **Highlight teilen:** Im Menü am Highlight („…“ → „Teilen“) über das
+  Teilen-Menü von iOS bzw. Android. Hat das Highlight eine Notiz, lässt sich
+  wählen, ob sie mitgeht; die Wahl bleibt für das nächste Mal. Geteilt werden
+  Zitat, Autor, Titel und Seite, am Ende „via Readmem“.
 - **Sprachen:** Deutsch, Englisch, Spanisch. Standard ist die Systemsprache,
   umstellbar in den Einstellungen.
 - **Darstellung:** hell, dunkel oder wie das System, ebenfalls in den Einstellungen.
@@ -29,21 +37,47 @@ Dies ist die Basisversion (MVP). Sie baut auf der getesteten Testversion
   Schritt in `onUpgrade` ergänzen, damit vorhandene Daten erhalten bleiben.
 - Fotos dienen nur der Texterkennung (Google ML Kit, auf dem Gerät) und werden
   danach gelöscht. Gespeichert wird allein der Text.
-- Das Gerät verlassen nur der Suchbegriff der Buchsuche und der Abruf der Cover.
+- Das Gerät verlassen nur der Suchbegriff der Buchsuche und der Abruf der Cover,
+  dazu ein Highlight, wenn man es selbst teilt.
 
 ## Buchdatenbank
 
-1. **Open Library** ist die erste Quelle (kein Schlüssel nötig).
-2. **Google Books** ergänzt, wenn Open Library nichts findet oder ausfällt, und
-   auf Wunsch über den Knopf am Ende der Trefferliste.
+Jede Suche fragt **Open Library** und die **Deutsche Nationalbibliothek (DNB)**
+gleichzeitig; beide brauchen keinen Schlüssel und keine Registrierung. Die
+Treffer erscheinen in einer gemeinsamen Liste (`rankHits` in
+`lib/services/book_search.dart`):
 
-Google Books beantwortet Anfragen ohne API-Schlüssel nicht mehr (Stand
-15.11.2026: Fehler 429, Tageskontingent 0). Ohne Schlüssel fragt die App Google
-deshalb gar nicht an. Mit Schlüssel bauen:
+- Nach der ersten Antwort wartet die App höchstens 3 Sekunden auf die andere
+  Quelle. Fällt eine aus, zählt die andere; nur wenn beide ausfallen, erscheint
+  die Fehlermeldung.
+- Dasselbe Buch aus beiden Quellen erscheint einmal; fehlende Angaben (Cover,
+  ISBN, Jahr) werden aus dem Doppel ergänzt.
+- Sortiert wird nach Passgenauigkeit (`matchScore`): Kommen alle eingegebenen
+  Wörter in Titel oder Autor vor? Wie viel des Titels deckt die Eingabe ab
+  (Bücher *über* einen Roman haben längere Titel)? Nennen die übrigen Wörter den
+  Autor? Bei Gleichstand wechseln sich die Quellen ab.
+- Keine Quelle ist für eine Sprache zuständig: Open Library fehlen viele neue
+  deutsche Bücher, der DNB viele englische und spanische Originale.
 
-```bash
-flutter run --dart-define=GOOGLE_BOOKS_API_KEY=DEIN_SCHLUESSEL
-```
+Zur DNB (`lib/services/book_search.dart`, Schnittstelle: <https://www.dnb.de/sru>):
+
+- Die DNB sortiert nach Neuheit, nicht nach Relevanz. Die App stellt deshalb zwei
+  Anfragen gleichzeitig (alle Wörter irgendwo im Datensatz, Eingabe als Titel);
+  Open Library sortiert selbst nach Relevanz und braucht nur eine.
+- Von mehreren Ausgaben eines Buchs gewinnt die in der App-Sprache.
+- Die DNB schreibt Umlaute teils zerlegt („U" + Trema); die App setzt sie beim
+  Einlesen zusammen.
+- Ausgaben desselben Buchs (Taschenbuch, E-Book ...) werden zu einem Treffer
+  zusammengefasst; Hörbücher und Zeitschriften entfallen.
+- Bei sehr häufigen Titeln ohne Autor („Kairos") kann das gesuchte Buch fehlen,
+  weil nur die 40 neuesten Datensätze je Anfrage geholt werden. Mit Autor oder
+  ISBN klappt es.
+- Die DNB sammelt, was in Deutschland erscheint, dazu Übersetzungen aus dem
+  Deutschen. Englische und spanische Originalausgaben fehlen dort oft.
+- Cover kommen vom Cover-Dienst der DNB (`portal.dnb.de/opac/mvb/cover`), der
+  Bilder der Verlage ausliefert. Nutzungsbedingungen für die Nachnutzung in
+  einer App sind dort nicht veröffentlicht – vor einer Veröffentlichung der App
+  bei der DNB nachfragen.
 
 ## Entwickeln
 
@@ -84,4 +118,4 @@ sonst stürzt die App bei der Texterkennung ab. `test/ios_config_test.dart` prü
   abgeschaltet, weil ML Kit damit zur Laufzeit scheitert.
 - Die Berechtigungstexte von iOS (Kamera, Mediathek) sind bisher nur englisch.
 - Hochformat; die Markier-Ansicht hat keinen Zoom.
-- Kein Konto, kein Sync, kein Export.
+- Kein Konto, kein Sync, kein Export. Geteilt wird nur Text, kein Bild.

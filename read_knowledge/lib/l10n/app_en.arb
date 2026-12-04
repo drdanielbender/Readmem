@@ -1,6 +1,6 @@
 {
   "@@locale": "en",
-  "appTitle": "Read Knowledge",
+  "appTitle": "Readmem",
   "libraryTitle": "Library",
   "libraryEmptyTitle": "Your library is empty",
   "libraryEmptyBody": "Add your first book, then capture highlights by photographing a page.",
@@ -13,7 +13,6 @@
   "searchNoResults": "No book found. Check the spelling or enter the book yourself.",
   "searchError": "The book database could not be reached. Check your internet connection.",
   "searchRetry": "Try again",
-  "searchMoreGoogle": "Not listed? Search Google Books too",
   "searchInLibrary": "In your library",
   "enterManually": "Enter manually",
   "manualTitle": "Enter book",
@@ -42,6 +41,7 @@
   "ocrFailed": "The photo could not be read.",
   "selectHint": "Tap the first word, then the last one. Drag or tap a marker to move it.",
   "resetSelection": "Reset",
+  "nextPage": "Add another page",
   "showWordBoxes": "Show recognized words",
   "hideWordBoxes": "Hide recognized words",
   "newHighlight": "New highlight",
@@ -71,7 +71,7 @@
   "languageHeading": "Language",
   "languageSystem": "System language",
   "privacyHeading": "Privacy",
-  "privacyBody": "Photos, recognized text, highlights and notes stay on this device. Only when you search for a book is the search term sent to the book database (Open Library, and Google Books where enabled).",
+  "privacyBody": "Photos, recognized text, highlights and notes stay on this device. Only when you search for a book is the search term sent to the book database (Open Library and the German National Library).",
   "highlightCount": "{count, plural, =0{No highlights} =1{1 highlight} other{{count} highlights}}",
   "@highlightCount": {
     "placeholders": {
@@ -106,6 +106,50 @@
     "placeholders": {
       "page": {
         "type": "int"
+      }
+    }
+  },
+  "librarySort": "Sort",
+  "sortRecent": "Recently used",
+  "sortAdded": "Recently added",
+  "sortTitle": "Title (A–Z)",
+  "sortAuthor": "Author by last name (A–Z)",
+  "sortHighlights": "Most highlights",
+  "scanBarcode": "Scan barcode",
+  "scanTitle": "Scan ISBN barcode",
+  "scanHint": "Hold the barcode on the back of the book inside the frame.",
+  "scanNotIsbn": "This is not an ISBN barcode. Look for the code that starts with 978 or 979.",
+  "scanUnavailable": "The camera is not available. Type the ISBN into the search field instead.",
+  "scanPermissionDenied": "Scanning needs access to the camera. Allow it in your phone’s settings, or type the ISBN into the search field.",
+  "torchOn": "Turn on light",
+  "torchOff": "Turn off light",
+  "librarySearchDatabase": "Find “{query}” in the book database",
+  "@librarySearchDatabase": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "share": "Share",
+  "shareTitle": "Share highlight",
+  "shareIncludeNote": "Include my note",
+  "shareIncludeNoteHint": "Otherwise only the marked text is shared.",
+  "shareQuote": "“{text}”",
+  "@shareQuote": {
+    "description": "The highlight text in quotation marks, as it appears in the shared message.",
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "shareFooter": "via {app}",
+  "@shareFooter": {
+    "description": "Short note at the end of a shared highlight naming the app.",
+    "placeholders": {
+      "app": {
+        "type": "String"
       }
     }
   }

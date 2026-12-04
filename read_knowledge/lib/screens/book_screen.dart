@@ -9,9 +9,11 @@ import '../data/models.dart';
 import '../l10n/l10n.dart';
 import '../theme.dart';
 import '../widgets/book_cover.dart';
+import '../widgets/share_highlight_sheet.dart';
 import '../widgets/tag_editor.dart';
 import 'capture_flow.dart';
 import 'highlight_form_screen.dart';
+import '../widgets/text_menu.dart';
 
 /// Ein Buch mit Lesezeitraum, Tags, Notiz und allen Highlights.
 class BookScreen extends StatefulWidget {
@@ -24,8 +26,9 @@ class BookScreen extends StatefulWidget {
 
 class _BookScreenState extends State<BookScreen> {
   late final LibraryStore _store = context.read<LibraryStore>();
-  late final TextEditingController _note =
-      TextEditingController(text: _store.bookById(widget.bookId)?.note ?? '');
+  late final TextEditingController _note = TextEditingController(
+    text: _store.bookById(widget.bookId)?.note ?? '',
+  );
   Timer? _noteTimer;
 
   @override
@@ -60,8 +63,14 @@ class _BookScreenState extends State<BookScreen> {
         title: Text(l10n.deleteBookTitle),
         content: Text(l10n.deleteBookBody(book.title)),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.cancel)),
-          FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(l10n.delete)),
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(l10n.delete),
+          ),
         ],
       ),
     );
@@ -113,6 +122,7 @@ class _BookScreenState extends State<BookScreen> {
           const SizedBox(height: 24),
           _SectionTitle(l10n.bookNoteHeading),
           TextField(
+            contextMenuBuilder: menuWithoutScanText,
             controller: _note,
             onChanged: _onNoteChanged,
             minLines: 2,
@@ -159,7 +169,9 @@ class _SectionTitle extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 10),
       child: Text(
         text,
-        style: theme.textTheme.titleSmall?.copyWith(color: theme.colorScheme.primary),
+        style: theme.textTheme.titleSmall?.copyWith(
+          color: theme.colorScheme.primary,
+        ),
       ),
     );
   }
@@ -181,7 +193,11 @@ class _Header extends StatelessWidget {
           width: 116,
           child: Hero(
             tag: 'cover-${book.id}',
-            child: BookCover(title: book.title, authors: book.authors, coverUrl: book.coverUrl),
+            child: BookCover(
+              title: book.title,
+              authors: book.authors,
+              coverUrl: book.coverUrl,
+            ),
           ),
         ),
         const SizedBox(width: 20),
@@ -189,7 +205,10 @@ class _Header extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(book.title, style: theme.textTheme.headlineSmall?.copyWith(height: 1.15)),
+              Text(
+                book.title,
+                style: theme.textTheme.headlineSmall?.copyWith(height: 1.15),
+              ),
               if (book.authors.isNotEmpty)
                 Padding(
                   padding: const EdgeInsets.only(top: 6),
@@ -198,14 +217,19 @@ class _Header extends StatelessWidget {
               if (book.year != null)
                 Padding(
                   padding: const EdgeInsets.only(top: 2),
-                  child: Text('${book.year}',
-                      style: theme.textTheme.bodyMedium?.copyWith(color: muted)),
+                  child: Text(
+                    '${book.year}',
+                    style: theme.textTheme.bodyMedium?.copyWith(color: muted),
+                  ),
                 ),
               const SizedBox(height: 12),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
-                  color: highlightYellow.withValues(alpha: 0.35),
+                  color: highlightColor.withValues(alpha: 0.16),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Text(
@@ -347,7 +371,7 @@ class _DateRow extends StatelessWidget {
   }
 }
 
-enum _HighlightAction { copy, edit, delete }
+enum _HighlightAction { share, copy, edit, delete }
 
 class _HighlightCard extends StatelessWidget {
   const _HighlightCard({required this.highlight});
@@ -377,8 +401,14 @@ class _HighlightCard extends StatelessWidget {
         title: Text(l10n.deleteHighlightTitle),
         content: Text(l10n.deleteHighlightBody),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.cancel)),
-          FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(l10n.delete)),
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(l10n.delete),
+          ),
         ],
       ),
     );
@@ -399,7 +429,10 @@ class _HighlightCard extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const ColoredBox(color: highlightYellow, child: SizedBox(width: 5)),
+              const ColoredBox(
+                color: highlightColor,
+                child: SizedBox(width: 5),
+              ),
               Expanded(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(14, 14, 4, 6),
@@ -417,11 +450,21 @@ class _HighlightCard extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Padding(
-                                padding: const EdgeInsets.only(top: 2, right: 6),
-                                child: Icon(Icons.edit_note, size: 18, color: muted),
+                                padding: const EdgeInsets.only(
+                                  top: 2,
+                                  right: 6,
+                                ),
+                                child: Icon(
+                                  Icons.edit_note,
+                                  size: 18,
+                                  color: muted,
+                                ),
                               ),
                               Expanded(
-                                child: Text(highlight.note, style: theme.textTheme.bodyMedium),
+                                child: Text(
+                                  highlight.note,
+                                  style: theme.textTheme.bodyMedium,
+                                ),
                               ),
                             ],
                           ),
@@ -436,8 +479,9 @@ class _HighlightCard extends StatelessWidget {
                               for (final tag in highlight.tags)
                                 Text(
                                   '#$tag',
-                                  style: theme.textTheme.labelLarge
-                                      ?.copyWith(color: theme.colorScheme.primary),
+                                  style: theme.textTheme.labelLarge?.copyWith(
+                                    color: theme.colorScheme.primary,
+                                  ),
                                 ),
                             ],
                           ),
@@ -450,21 +494,39 @@ class _HighlightCard extends StatelessWidget {
                                 if (highlight.page case final page?) l10n.pageShort(page),
                                 context.formatDate(highlight.createdAt),
                               ].join(' · '),
-                              style: theme.textTheme.bodySmall?.copyWith(color: muted),
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: muted,
+                              ),
                             ),
                           ),
                           PopupMenuButton<_HighlightAction>(
                             icon: Icon(Icons.more_horiz, color: muted),
                             onSelected: (action) => switch (action) {
+                              _HighlightAction.share => shareHighlight(
+                                  context,
+                                  highlight,
+                                ),
                               _HighlightAction.copy => _copy(context),
                               _HighlightAction.edit => _edit(context),
                               _HighlightAction.delete => _delete(context),
                             },
                             itemBuilder: (context) => [
-                              PopupMenuItem(value: _HighlightAction.copy, child: Text(l10n.copy)),
-                              PopupMenuItem(value: _HighlightAction.edit, child: Text(l10n.edit)),
                               PopupMenuItem(
-                                  value: _HighlightAction.delete, child: Text(l10n.delete)),
+                                value: _HighlightAction.share,
+                                child: Text(l10n.share),
+                              ),
+                              PopupMenuItem(
+                                value: _HighlightAction.copy,
+                                child: Text(l10n.copy),
+                              ),
+                              PopupMenuItem(
+                                value: _HighlightAction.edit,
+                                child: Text(l10n.edit),
+                              ),
+                              PopupMenuItem(
+                                value: _HighlightAction.delete,
+                                child: Text(l10n.delete),
+                              ),
                             ],
                           ),
                         ],

@@ -8,15 +8,29 @@ import '../data/models.dart';
 import '../l10n/l10n.dart';
 import '../services/book_search.dart';
 import '../widgets/book_cover.dart';
+import '../widgets/text_menu.dart';
+import 'barcode_scan_screen.dart';
 import 'book_screen.dart';
 import 'manual_book_screen.dart';
 
-/// Buch in der Buchdatenbank suchen und in die Bibliothek übernehmen.
+/// Buch in der Buchdatenbank suchen und in die Bibliothek übernehmen. Gesucht
+/// wird nach Titel, Autor oder ISBN; die ISBN lässt sich auch vom Barcode scannen.
 class AddBookScreen extends StatefulWidget {
-  const AddBookScreen({super.key, this.search});
+  const AddBookScreen({
+    super.key,
+    this.search,
+    this.initialQuery = '',
+    this.scanIsbn,
+  });
 
   /// Nur für Tests austauschbar.
   final BookSearch? search;
+
+  /// Suchbegriff, mit dem die Suche gleich beginnt (etwa aus der Bibliothek).
+  final String initialQuery;
+
+  /// Öffnet den Barcode-Scanner und liefert die ISBN. Nur für Tests austauschbar.
+  final Future<String?> Function(BuildContext context)? scanIsbn;
 
   @override
   State<AddBookScreen> createState() => _AddBookScreenState();
@@ -32,12 +46,21 @@ class _AddBookScreenState extends State<AddBookScreen> {
   _Status _status = _Status.idle;
   List<BookHit> _hits = const [];
 
-  /// Wurde Google Books für die aktuelle Suche schon befragt?
-  bool _googleAsked = false;
-  bool _googleLoading = false;
-
   /// Zählt Suchläufe, damit eine späte Antwort keine neuere überschreibt.
   int _run = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    final initial = widget.initialQuery.trim();
+    if (initial.isNotEmpty) {
+      _controller.text = initial;
+      // Die Sprache für die Suche steht erst nach dem ersten Aufbau fest.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _startSearch();
+      });
+    }
+  }
 
   @override
   void dispose() {
@@ -69,18 +92,13 @@ class _AddBookScreenState extends State<AddBookScreen> {
     if (query.length < 2) return;
     final run = ++_run;
     final language = Localizations.localeOf(context).languageCode;
-    setState(() {
-      _status = _Status.loading;
-      _googleAsked = false;
-    });
+    setState(() => _status = _Status.loading);
     try {
       final hits = await _search.search(query, language: language);
       if (!mounted || run != _run) return;
       setState(() {
         _hits = hits;
         _status = _Status.done;
-        // Kam die Antwort schon von Google, gibt es dort nichts mehr zu holen.
-        _googleAsked = hits.any((h) => h.source == BookSource.googleBooks);
       });
     } catch (_) {
       if (!mounted || run != _run) return;
@@ -91,25 +109,17 @@ class _AddBookScreenState extends State<AddBookScreen> {
     }
   }
 
-  /// Ergänzt die Treffer um Google Books, wenn das Buch nicht dabei ist.
-  Future<void> _addGoogleHits() async {
-    final run = _run;
-    final language = Localizations.localeOf(context).languageCode;
-    setState(() => _googleLoading = true);
-    try {
-      final extra = await _search.searchGoogle(_query, language: language);
-      if (!mounted || run != _run) return;
-      setState(() => _hits = mergeHits(_hits, extra));
-    } catch (_) {
-      // Die vorhandenen Treffer bleiben stehen; der Knopf verschwindet.
-    } finally {
-      if (mounted && run == _run) {
-        setState(() {
-          _googleAsked = true;
-          _googleLoading = false;
-        });
-      }
-    }
+  static Future<String?> _openScanner(BuildContext context) => Navigator.of(
+        context,
+      ).push<String>(MaterialPageRoute(builder: (_) => const BarcodeScanScreen()));
+
+  /// Scannt den Barcode und sucht gleich nach der ISBN.
+  Future<void> _scan() async {
+    FocusScope.of(context).unfocus();
+    final isbn = await (widget.scanIsbn ?? _openScanner)(context);
+    if (isbn == null || !mounted) return;
+    _controller.text = isbn;
+    await _startSearch();
   }
 
   Future<void> _choose(BookHit hit) async {
@@ -122,7 +132,9 @@ class _AddBookScreenState extends State<AddBookScreen> {
     var book = store.findDuplicate(hit.title, hit.authors);
     if (book == null) {
       book = await store.addBook(hit.toBook());
-      messenger.showSnackBar(SnackBar(content: Text(l10n.bookAdded(book.title))));
+      messenger.showSnackBar(
+        SnackBar(content: Text(l10n.bookAdded(book.title))),
+      );
     }
     final bookId = book.id!;
     navigator.pushReplacement(
@@ -153,8 +165,11 @@ class _AddBookScreenState extends State<AddBookScreen> {
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
             child: TextField(
               controller: _controller,
-              autofocus: true,
+              // Mit vorbelegtem Begriff zuerst die Treffer zeigen, nicht die Tastatur.
+              autofocus: widget.initialQuery.trim().isEmpty,
               textInputAction: TextInputAction.search,
+              // Kein „Text scannen“ per Kamera im leeren Suchfeld.
+              contextMenuBuilder: menuWithoutScanText,
               onChanged: _onChanged,
               onSubmitted: (_) => _startSearch(),
               decoration: InputDecoration(
@@ -195,51 +210,61 @@ class _AddBookScreenState extends State<AddBookScreen> {
       label: Text(l10n.enterManually),
     );
 
+    final scanButton = FilledButton.tonalIcon(
+      onPressed: _scan,
+      icon: const Icon(Icons.barcode_reader),
+      label: Text(l10n.scanBarcode),
+    );
+    Widget actions(List<Widget> buttons) => Wrap(
+          spacing: 12,
+          runSpacing: 8,
+          alignment: WrapAlignment.center,
+          children: buttons,
+        );
+
     switch (_status) {
       case _Status.idle:
-        return _Message(icon: Icons.menu_book_outlined, text: l10n.searchPrompt, action: manualButton);
+        return _Message(
+          icon: Icons.menu_book_outlined,
+          text: l10n.searchPrompt,
+          action: actions([scanButton, manualButton]),
+        );
       case _Status.failed:
         return _Message(
           icon: Icons.cloud_off_outlined,
           text: l10n.searchError,
-          action: Wrap(
-            spacing: 12,
-            runSpacing: 8,
-            alignment: WrapAlignment.center,
-            children: [
-              FilledButton.tonal(onPressed: _startSearch, child: Text(l10n.searchRetry)),
-              manualButton,
-            ],
-          ),
+          action: actions([
+            FilledButton.tonal(
+              onPressed: _startSearch,
+              child: Text(l10n.searchRetry),
+            ),
+            manualButton,
+          ]),
         );
       case _Status.loading when _hits.isEmpty:
         return const SizedBox.shrink();
       case _Status.done when _hits.isEmpty:
-        return _Message(icon: Icons.search_off, text: l10n.searchNoResults, action: manualButton);
+        return _Message(
+          icon: Icons.search_off,
+          text: l10n.searchNoResults,
+          action: actions([scanButton, manualButton]),
+        );
       case _Status.loading || _Status.done:
-        final showGoogle = _search.googleAvailable && !_googleAsked && _status == _Status.done;
         return ListView.builder(
           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           padding: const EdgeInsets.only(top: 4, bottom: 32),
           itemCount: _hits.length + 1,
           itemBuilder: (context, index) {
             if (index < _hits.length) {
-              return _HitTile(hit: _hits[index], onTap: () => _choose(_hits[index]));
+              return _HitTile(
+                hit: _hits[index],
+                onTap: () => _choose(_hits[index]),
+              );
             }
-            // Am Ende der Liste: Wege für den Fall, dass das Buch nicht dabei ist.
+            // Am Ende der Liste: der Weg für den Fall, dass das Buch nicht dabei ist.
             return Padding(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-              child: Column(
-                spacing: 8,
-                children: [
-                  if (showGoogle)
-                    FilledButton.tonal(
-                      onPressed: _googleLoading ? null : _addGoogleHits,
-                      child: Text(l10n.searchMoreGoogle),
-                    ),
-                  manualButton,
-                ],
-              ),
+              child: Center(child: manualButton),
             );
           },
         );
@@ -260,7 +285,7 @@ class _HitTile extends StatelessWidget {
         context.watch<LibraryStore>().findDuplicate(hit.title, hit.authors) != null;
     final details = [
       if (hit.year != null) '${hit.year}',
-      if (hit.source == BookSource.googleBooks) 'Google Books',
+      if (hit.source == BookSource.dnb) 'DNB',
     ].join(' · ');
 
     return InkWell(
@@ -309,7 +334,9 @@ class _HitTile extends StatelessWidget {
                       padding: const EdgeInsets.only(top: 2),
                       child: Text(
                         context.l10n.searchInLibrary,
-                        style: muted?.copyWith(color: theme.colorScheme.primary),
+                        style: muted?.copyWith(
+                          color: theme.colorScheme.primary,
+                        ),
                       ),
                     ),
                 ],
@@ -342,7 +369,11 @@ class _Message extends StatelessWidget {
         children: [
           Icon(icon, size: 48, color: theme.colorScheme.onSurfaceVariant),
           const SizedBox(height: 16),
-          Text(text, textAlign: TextAlign.center, style: theme.textTheme.bodyLarge),
+          Text(
+            text,
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodyLarge,
+          ),
           if (action != null) ...[const SizedBox(height: 20), action!],
         ],
       ),

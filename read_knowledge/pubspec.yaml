@@ -16,7 +16,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 1.0.0+1
+version: 0.1.11+3
 
 environment:
   sdk: ^3.13.5
@@ -47,6 +47,9 @@ dependencies:
   cached_network_image: ^4.0.7
   flutter_localizations:
     sdk: flutter
+  xml: ^7.1.0
+  mobile_scanner: ^7.5.0
+  share_plus: ^13.3.1
 
 dev_dependencies:
   flutter_test:
@@ -70,6 +73,28 @@ flutter:
   # included with your application, so that you can use the icons in
   # the material Icons class.
   uses-material-design: true
+
+  # Manrope (SIL Open Font License, assets/fonts/Manrope-OFL.txt). Liegt in der
+  # App, wird also nie aus dem Netz geladen. Feste Schnitte aus der variablen
+  # Schrift von github.com/google/fonts (ofl/manrope), weil Flutter Schnitte nur
+  # aus getrennten Dateien automatisch wählt.
+  assets:
+    - assets/fonts/Manrope-OFL.txt
+  fonts:
+    - family: Manrope
+      fonts:
+        - asset: assets/fonts/Manrope-Light.ttf
+          weight: 300
+        - asset: assets/fonts/Manrope-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Manrope-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Manrope-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Manrope-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/Manrope-ExtraBold.ttf
+          weight: 800
 
   # To add assets to your application, add an assets section, like this:
   # assets:

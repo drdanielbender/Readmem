@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// App-Einstellungen: Sprache und Darstellung (hell, dunkel oder wie das System).
+import 'library_store.dart';
+
+/// App-Einstellungen: Sprache, Darstellung (hell, dunkel oder wie das System)
+/// und die Reihenfolge der Bibliothek.
 class SettingsStore extends ChangeNotifier {
   SettingsStore(this._prefs) {
     final code = _prefs.getString(_languageKey);
@@ -11,21 +14,34 @@ class SettingsStore extends ChangeNotifier {
       'dark' => ThemeMode.dark,
       _ => ThemeMode.system,
     };
+    _librarySort = LibrarySort.values.asNameMap()[_prefs.getString(_sortKey)] ?? LibrarySort.recent;
+    _shareIncludeNote = _prefs.getBool(_shareNoteKey) ?? true;
   }
 
   static const languageCodes = ['de', 'en', 'es'];
   static const _languageKey = 'language';
   static const _themeKey = 'theme';
+  static const _sortKey = 'librarySort';
+  static const _shareNoteKey = 'shareIncludeNote';
 
   final SharedPreferences _prefs;
   Locale? _locale;
   ThemeMode _themeMode = ThemeMode.system;
+  LibrarySort _librarySort = LibrarySort.recent;
+  bool _shareIncludeNote = true;
 
   /// Gewählte Sprache; null bedeutet, dass die Systemsprache gilt.
   Locale? get locale => _locale;
 
   /// Gewählte Darstellung; [ThemeMode.system] folgt der Einstellung des Geräts.
   ThemeMode get themeMode => _themeMode;
+
+  /// Reihenfolge der Bücher in der Bibliothek.
+  LibrarySort get librarySort => _librarySort;
+
+  /// Ob beim Teilen eines Highlights die eigene Notiz mitgeht. Die letzte Wahl
+  /// gilt beim nächsten Teilen wieder.
+  bool get shareIncludeNote => _shareIncludeNote;
 
   Future<void> setLanguage(String? code) async {
     _locale = code == null ? null : Locale(code);
@@ -45,5 +61,21 @@ class SettingsStore extends ChangeNotifier {
     } else {
       await _prefs.setString(_themeKey, mode.name);
     }
+  }
+
+  Future<void> setLibrarySort(LibrarySort sort) async {
+    _librarySort = sort;
+    notifyListeners();
+    if (sort == LibrarySort.recent) {
+      await _prefs.remove(_sortKey);
+    } else {
+      await _prefs.setString(_sortKey, sort.name);
+    }
+  }
+
+  Future<void> setShareIncludeNote(bool value) async {
+    _shareIncludeNote = value;
+    notifyListeners();
+    await _prefs.setBool(_shareNoteKey, value);
   }
 }

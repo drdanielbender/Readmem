@@ -100,9 +100,7 @@ class BookCover extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: Colors.white,
-                      fontFamily: 'Georgia',
-                      fontFamilyFallback: const ['serif'],
-                      fontWeight: FontWeight.w600,
+                      fontWeight: FontWeight.w700,
                       fontSize: compact ? 9 : 15,
                       height: 1.2,
                     ),

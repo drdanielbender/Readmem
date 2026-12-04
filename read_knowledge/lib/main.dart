@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -13,6 +14,11 @@ import 'theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Lizenz der mitgelieferten Schrift (SIL OFL) im Lizenzverzeichnis der App.
+  LicenseRegistry.addLicense(() async* {
+    final text = await rootBundle.loadString('assets/fonts/Manrope-OFL.txt');
+    yield LicenseEntryWithLineBreaks(const ['Manrope'], text);
+  });
   // Die Markier-Ansicht ist für das Hochformat gebaut und getestet.
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
 

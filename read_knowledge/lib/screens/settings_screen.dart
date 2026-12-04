@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../data/settings_store.dart';
 import '../l10n/l10n.dart';
+import '../version.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -55,6 +56,14 @@ class SettingsScreen extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
             child: Text(l10n.privacyBody, style: theme.textTheme.bodyMedium),
+          ),
+          const Divider(height: 32),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Text(
+              '${l10n.appTitle} v$appVersion',
+              style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+            ),
           ),
         ],
       ),

@@ -3,8 +3,9 @@ import 'dart:convert';
 /// Schneidet die Uhrzeit ab; Lesedaten sind reine Kalendertage.
 DateTime dateOnly(DateTime d) => DateTime(d.year, d.month, d.day);
 
-/// Woher die Metadaten eines Buchs stammen.
-enum BookSource { openLibrary, googleBooks, manual }
+/// Woher die Metadaten eines Buchs stammen. Bücher, die früher über Google
+/// Books kamen, werden beim Laden als [manual] gelesen.
+enum BookSource { openLibrary, dnb, manual }
 
 class Book {
   Book({
@@ -151,6 +152,46 @@ List<String> addTag(List<String> tags, String raw) {
   if (tags.any((t) => t.toLowerCase() == tag.toLowerCase())) return tags;
   return [...tags, tag];
 }
+
+/// Klein geschrieben und ohne Akzente ("Über" → "uber", "ß" → "ss"), zum
+/// Vergleichen und Sortieren. Kataloge schreiben Umlaute teils zerlegt ("U" +
+/// Trema): die Zeichen für Akzente entfallen, übrig bleibt der Grundbuchstabe.
+String foldAccents(String value) {
+  final plain = value.toLowerCase().replaceAll(RegExp(r'\p{M}', unicode: true), '');
+  final folded = StringBuffer();
+  for (final rune in plain.runes) {
+    final char = String.fromCharCode(rune);
+    folded.write(_folds[char] ?? char);
+  }
+  return folded.toString();
+}
+
+/// Sortierschlüssel für einen Titel: ohne Akzente und ohne Anführungszeichen
+/// oder andere Zeichen am Anfang ("„Ärger“" steht bei A).
+String titleSortKey(String title) =>
+    foldAccents(title).replaceFirst(RegExp(r'^[^\p{L}\p{N}]+', unicode: true), '');
+
+/// Sortierschlüssel für die Autoren: der Nachname des ersten Autors, dann die
+/// Vornamen. "Thomas Mann, Heinrich Mann" → "mann thomas". Steht der Name schon
+/// in der Form "Mann, Thomas", ist das erste Stück vor dem Komma der Nachname.
+/// Leer, wenn es keinen Autor gibt.
+String authorSortKey(String authors) {
+  final first = authors.split(RegExp(r'[,;&]')).first.trim();
+  final words = first.split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList();
+  if (words.isEmpty) return '';
+  final surname = words.removeLast();
+  return titleSortKey([surname, ...words].join(' '));
+}
+
+const _folds = {
+  'ä': 'a', 'à': 'a', 'á': 'a', 'â': 'a', 'ã': 'a', 'å': 'a',
+  'ö': 'o', 'ò': 'o', 'ó': 'o', 'ô': 'o', 'õ': 'o', 'ø': 'o',
+  'ü': 'u', 'ù': 'u', 'ú': 'u', 'û': 'u',
+  'é': 'e', 'è': 'e', 'ê': 'e', 'ë': 'e',
+  'í': 'i', 'ì': 'i', 'î': 'i', 'ï': 'i',
+  'ñ': 'n', 'ç': 'c', 'ß': 'ss',
+  '\u2019': "'", '\u2018': "'",
+};
 
 List<String> _decodeTags(Object? raw) {
   if (raw is! String || raw.isEmpty) return [];

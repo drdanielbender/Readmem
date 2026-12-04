@@ -100,4 +100,95 @@ void main() {
     expect(find.byType(RawMagnifier), findsNothing);
     expect(selection, const Selection(0, 3));
   });
+
+  /// Gemeinsamer Aufbau: Vier Wörter, wie oben, auf einem 400x400 großen "Foto".
+  Future<void> pumpView(
+    WidgetTester tester, {
+    required Selection? initial,
+    required ValueChanged<Selection> onChanged,
+    bool locked = false,
+    VoidCallback? onLockedTouch,
+  }) async {
+    final dir = Directory.systemTemp.createTempSync('rk_test');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final image = File('${dir.path}/page.png')..writeAsBytesSync(base64Decode(_png));
+    final result = OcrResult(
+      path: image.path,
+      imageSize: const Size(400, 400),
+      words: const [
+        Word('eins', Rect.fromLTWH(40, 200, 80, 30), 0),
+        Word('zwei', Rect.fromLTWH(160, 200, 80, 30), 0),
+        Word('drei', Rect.fromLTWH(40, 280, 80, 30), 1),
+        Word('vier', Rect.fromLTWH(160, 280, 80, 30), 1),
+      ],
+    );
+    var selection = initial;
+    await tester.pumpWidget(MaterialApp(
+      home: Center(
+        child: SizedBox(
+          width: 400,
+          height: 400,
+          child: StatefulBuilder(
+            builder: (context, setState) => SelectionView(
+              result: result,
+              selection: selection,
+              onChanged: (s) {
+                onChanged(s);
+                setState(() => selection = s);
+              },
+              locked: locked,
+              onLockedTouch: onLockedTouch,
+            ),
+          ),
+        ),
+      ),
+    ));
+  }
+
+  testWidgets('Ziehen nahe am Anfangsmarker versetzt ihn, der Endmarker bleibt',
+      (tester) async {
+    final changes = <Selection>[];
+    await pumpView(tester, initial: const Selection(0, 3), onChanged: changes.add);
+    final origin = tester.getTopLeft(find.byType(SelectionView));
+
+    // Der Druckpunkt liegt rund 36 Punkte vom Anfangsmarker, also außerhalb des
+    // Fangradius zum Antippen. Bisher hätte er eine neue Markierung begonnen.
+    final gesture = await tester.startGesture(origin + const Offset(60, 260));
+    await gesture.moveBy(const Offset(30, 0));
+    await gesture.moveBy(const Offset(70, 0));
+    await gesture.up();
+    await tester.pump();
+
+    // Der Anfangsmarker wandert zu "zwei"; der Endmarker auf "vier" bleibt.
+    expect(changes, isNotEmpty);
+    expect(changes.last, const Selection(1, 3, endActive: false));
+    expect(changes.every((s) => s.end == 3), isTrue);
+  });
+
+  testWidgets('gesperrte Ansicht: Tippen und Ziehen ändern die Markierung nicht',
+      (tester) async {
+    final changes = <Selection>[];
+    var lockedTouches = 0;
+    await pumpView(
+      tester,
+      initial: const Selection(0, 0),
+      onChanged: changes.add,
+      locked: true,
+      onLockedTouch: () => lockedTouches++,
+    );
+    final origin = tester.getTopLeft(find.byType(SelectionView));
+
+    await tester.tapAt(origin + const Offset(80, 295));
+    await tester.pump();
+    expect(lockedTouches, 1);
+
+    final gesture = await tester.startGesture(origin + const Offset(80, 295));
+    await gesture.moveBy(const Offset(100, 0));
+    await gesture.up();
+    await tester.pump();
+
+    expect(changes, isEmpty);
+    expect(lockedTouches, 2);
+    expect(find.byType(RawMagnifier), findsNothing);
+  });
 }

@@ -1,0 +1,75 @@
+#!/usr/bin/env bash
+# Baut Readmem und erhöht dabei jedes Mal die letzte Stelle der Versionsnummer
+# (v0.1.10 -> v0.1.11 ...) sowie die Build-Nummer, die Android und iOS für
+# Updates brauchen. Danach wird auf alle angeschlossenen Telefone installiert,
+# immer als Update, damit Bibliothek und Highlights erhalten bleiben
+# (adb install -r bzw. devicectl; nie `flutter install`, das löscht die Daten).
+#
+# Aufruf:  tool/build.sh [android|ios|all]   (Standard: all)
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+target="${1:-all}"
+case "$target" in android|ios|all) ;; *) echo "Aufruf: tool/build.sh [android|ios|all]" >&2; exit 2 ;; esac
+
+# --- Version erhöhen ---------------------------------------------------------
+current="$(sed -n -E 's/^version: *([0-9]+\.[0-9]+\.[0-9]+\+[0-9]+).*/\1/p' pubspec.yaml)"
+if [[ -z "$current" ]]; then echo "Keine Version der Form x.y.z+n in pubspec.yaml gefunden." >&2; exit 1; fi
+IFS=. read -r major minor patch <<< "${current%%+*}"
+build="${current##*+}"
+version="$major.$minor.$((patch + 1))"
+build=$((build + 1))
+
+sed -i '' -E "s/^version: .*/version: $version+$build/" pubspec.yaml
+cat > lib/version.dart <<EOF
+// Von tool/build.sh geschrieben, nicht von Hand ändern.
+
+/// Versionsnummer der App, wie sie in den Einstellungen steht (ohne "v").
+const appVersion = '$version';
+
+/// Fortlaufende Build-Nummer (versionCode bzw. CFBundleVersion).
+const appBuild = $build;
+EOF
+echo "Readmem v$version (Build $build)"
+
+# --- Android -----------------------------------------------------------------
+if [[ "$target" == android || "$target" == all ]]; then
+  flutter build apk --release
+  apk=build/app/outputs/flutter-apk/app-release.apk
+  adb="${ANDROID_HOME:-$HOME/Library/Android/sdk}/platform-tools/adb"
+  serials="$("$adb" devices 2>/dev/null | awk 'NR > 1 && $2 == "device" { print $1 }')"
+  if [[ -z "$serials" ]]; then
+    echo "Kein Android-Telefon angeschlossen; APK liegt unter $apk"
+  fi
+  for serial in $serials; do
+    echo "Installiere auf Android $serial ..."
+    "$adb" -s "$serial" install -r "$apk" || echo "Installation auf $serial fehlgeschlagen" >&2
+  done
+fi
+
+# --- iOS ---------------------------------------------------------------------
+if [[ "$target" == ios || "$target" == all ]]; then
+  flutter build ios --release
+  app=build/ios/iphoneos/Runner.app
+  list="$(mktemp)"
+  xcrun devicectl list devices --json-output "$list" > /dev/null 2>&1 || true
+  udids="$(python3 -I -c '
+import json, sys
+try:
+    devices = json.load(open(sys.argv[1]))["result"]["devices"]
+except Exception:
+    devices = []
+for d in devices:
+    if d["hardwareProperties"].get("reality") == "physical" and d["connectionProperties"].get("pairingState") == "paired":
+        print(d["hardwareProperties"]["udid"])
+' "$list")"
+  rm -f "$list"
+  if [[ -z "$udids" ]]; then
+    echo "Kein iPhone gekoppelt; App liegt unter $app"
+  fi
+  for udid in $udids; do
+    echo "Installiere auf iPhone $udid ..."
+    xcrun devicectl device install app --device "$udid" "$app" > /dev/null \
+      && echo "Installiert." || echo "Installation auf $udid fehlgeschlagen (Telefon entsperrt und verbunden?)" >&2
+  done
+fi

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Readmem brick red, behind the quotation mark of the adaptive icon -->
+    <color name="ic_launcher_background">#AD2E24</color>
+</resources>

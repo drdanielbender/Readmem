@@ -103,7 +103,7 @@ abstract class AppLocalizations {
   /// No description provided for @appTitle.
   ///
   /// In en, this message translates to:
-  /// **'Read Knowledge'**
+  /// **'Readmem'**
   String get appTitle;
 
   /// No description provided for @libraryTitle.
@@ -177,12 +177,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Try again'**
   String get searchRetry;
-
-  /// No description provided for @searchMoreGoogle.
-  ///
-  /// In en, this message translates to:
-  /// **'Not listed? Search Google Books too'**
-  String get searchMoreGoogle;
 
   /// No description provided for @searchInLibrary.
   ///
@@ -351,6 +345,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reset'**
   String get resetSelection;
+
+  /// No description provided for @nextPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Add another page'**
+  String get nextPage;
 
   /// No description provided for @showWordBoxes.
   ///
@@ -529,7 +529,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyBody.
   ///
   /// In en, this message translates to:
-  /// **'Photos, recognized text, highlights and notes stay on this device. Only when you search for a book is the search term sent to the book database (Open Library, and Google Books where enabled).'**
+  /// **'Photos, recognized text, highlights and notes stay on this device. Only when you search for a book is the search term sent to the book database (Open Library and the German National Library).'**
   String get privacyBody;
 
   /// No description provided for @highlightCount.
@@ -585,6 +585,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'p. {page}'**
   String pageShort(int page);
+
+  /// No description provided for @librarySort.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort'**
+  String get librarySort;
+
+  /// No description provided for @sortRecent.
+  ///
+  /// In en, this message translates to:
+  /// **'Recently used'**
+  String get sortRecent;
+
+  /// No description provided for @sortAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Recently added'**
+  String get sortAdded;
+
+  /// No description provided for @sortTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Title (A–Z)'**
+  String get sortTitle;
+
+  /// No description provided for @sortAuthor.
+  ///
+  /// In en, this message translates to:
+  /// **'Author by last name (A–Z)'**
+  String get sortAuthor;
+
+  /// No description provided for @sortHighlights.
+  ///
+  /// In en, this message translates to:
+  /// **'Most highlights'**
+  String get sortHighlights;
+
+  /// No description provided for @scanBarcode.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan barcode'**
+  String get scanBarcode;
+
+  /// No description provided for @scanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan ISBN barcode'**
+  String get scanTitle;
+
+  /// No description provided for @scanHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold the barcode on the back of the book inside the frame.'**
+  String get scanHint;
+
+  /// No description provided for @scanNotIsbn.
+  ///
+  /// In en, this message translates to:
+  /// **'This is not an ISBN barcode. Look for the code that starts with 978 or 979.'**
+  String get scanNotIsbn;
+
+  /// No description provided for @scanUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The camera is not available. Type the ISBN into the search field instead.'**
+  String get scanUnavailable;
+
+  /// No description provided for @scanPermissionDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Scanning needs access to the camera. Allow it in your phone’s settings, or type the ISBN into the search field.'**
+  String get scanPermissionDenied;
+
+  /// No description provided for @torchOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on light'**
+  String get torchOn;
+
+  /// No description provided for @torchOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off light'**
+  String get torchOff;
+
+  /// No description provided for @librarySearchDatabase.
+  ///
+  /// In en, this message translates to:
+  /// **'Find “{query}” in the book database'**
+  String librarySearchDatabase(String query);
+
+  /// No description provided for @share.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get share;
+
+  /// No description provided for @shareTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Share highlight'**
+  String get shareTitle;
+
+  /// No description provided for @shareIncludeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Include my note'**
+  String get shareIncludeNote;
+
+  /// No description provided for @shareIncludeNoteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Otherwise only the marked text is shared.'**
+  String get shareIncludeNoteHint;
+
+  /// The highlight text in quotation marks, as it appears in the shared message.
+  ///
+  /// In en, this message translates to:
+  /// **'“{text}”'**
+  String shareQuote(String text);
+
+  /// Short note at the end of a shared highlight naming the app.
+  ///
+  /// In en, this message translates to:
+  /// **'via {app}'**
+  String shareFooter(String app);
 }
 
 class _AppLocalizationsDelegate

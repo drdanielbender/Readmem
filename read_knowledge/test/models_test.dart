@@ -78,4 +78,19 @@ void main() {
     expect(loaded.startDate, book.startDate);
     expect(loaded.endDate, isNull);
   });
+
+  group('Sortierschlüssel', () {
+    test('Titel: ohne Akzente und ohne Zeichen am Anfang', () {
+      expect(titleSortKey('„Ärger im Paradies“'), 'arger im paradies“');
+      expect(titleSortKey('Über Menschen'), 'uber menschen');
+    });
+
+    test('Autor: Nachname des ersten Autors, dann Vornamen', () {
+      expect(authorSortKey('Thomas Mann, Heinrich Mann'), 'mann thomas');
+      expect(authorSortKey('Ödön von Horváth'), 'horvath odon von');
+      expect(authorSortKey('Mann, Thomas'), 'mann');
+      expect(authorSortKey(''), '');
+      expect(authorSortKey('  '), '');
+    });
+  });
 }

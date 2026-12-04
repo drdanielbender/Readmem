@@ -7,6 +7,7 @@ import '../data/models.dart';
 import '../l10n/l10n.dart';
 import '../theme.dart';
 import '../widgets/tag_editor.dart';
+import '../widgets/text_menu.dart';
 
 /// Highlight anlegen (mit dem markierten Text aus dem Foto) oder ein
 /// bestehendes bearbeiten: Text korrigieren, Notiz und Tags ergänzen.
@@ -134,6 +135,7 @@ class _HighlightFormScreenState extends State<HighlightFormScreen> {
               Text(l10n.fieldHighlightText, style: sectionStyle),
               const SizedBox(height: 10),
               TextFormField(
+                contextMenuBuilder: menuWithoutScanText,
                 controller: _text,
                 minLines: 3,
                 maxLines: null,
@@ -149,6 +151,7 @@ class _HighlightFormScreenState extends State<HighlightFormScreen> {
                 child: SizedBox(
                   width: 200,
                   child: TextFormField(
+                    contextMenuBuilder: menuWithoutScanText,
                     controller: _page,
                     keyboardType: TextInputType.number,
                     inputFormatters: [
@@ -167,6 +170,7 @@ class _HighlightFormScreenState extends State<HighlightFormScreen> {
               Text(l10n.fieldNote, style: sectionStyle),
               const SizedBox(height: 10),
               TextFormField(
+                contextMenuBuilder: menuWithoutScanText,
                 controller: _note,
                 minLines: 2,
                 maxLines: null,

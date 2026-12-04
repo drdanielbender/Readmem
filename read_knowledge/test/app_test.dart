@@ -13,8 +13,13 @@ import 'package:read_knowledge/data/settings_store.dart';
 import 'package:read_knowledge/main.dart';
 import 'package:read_knowledge/screens/add_book_screen.dart';
 import 'package:read_knowledge/services/book_search.dart';
+import 'package:read_knowledge/version.dart';
+import 'package:read_knowledge/widgets/share_highlight_sheet.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite/sqflite.dart';
+
+import 'dnb_fixture.dart';
 
 /// Hält Zeilen im Speicher; versteht genau die Aufrufe, die [LibraryStore] macht.
 class FakeDatabase implements Database {
@@ -110,6 +115,42 @@ Future<Book> seedBook() async {
   return book;
 }
 
+/// Vier Bücher, deren Reihenfolge sich je nach Sortierung unterscheidet.
+Future<void> seedSortableBooks() async {
+  final zeit = await library.addBook(Book(
+    title: 'Zeit der Wünsche',
+    authors: 'Ödön von Horváth',
+    addedAt: DateTime(2026, 1, 1),
+  ));
+  await library.saveHighlight(
+      Highlight(bookId: zeit.id!, text: 'a', createdAt: DateTime(2026, 11, 10)));
+  await library.addBook(Book(
+    title: 'Ärger im Paradies',
+    authors: 'Ilse Aichinger',
+    addedAt: DateTime(2026, 3, 1),
+  ));
+  final budden = await library.addBook(Book(
+    title: 'Buddenbrooks',
+    authors: 'Thomas Mann',
+    addedAt: DateTime(2026, 2, 1),
+  ));
+  for (final day in [5, 6]) {
+    await library.saveHighlight(
+        Highlight(bookId: budden.id!, text: 'b$day', createdAt: DateTime(2026, 2, day)));
+  }
+  await library.addBook(Book(title: 'Anonym', addedAt: DateTime(2025, 12, 1)));
+}
+
+/// Titel der Bücher im Raster, in Lesereihenfolge (zeilenweise von links).
+List<String> shownTitles(WidgetTester tester) {
+  const titles = ['Zeit der Wünsche', 'Ärger im Paradies', 'Buddenbrooks', 'Anonym'];
+  final shown = [
+    for (final t in titles)
+      if (find.text(t).evaluate().isNotEmpty) (t, tester.getTopLeft(find.text(t).last)),
+  ]..sort((a, b) => a.$2.dy != b.$2.dy ? a.$2.dy.compareTo(b.$2.dy) : a.$2.dx.compareTo(b.$2.dx));
+  return [for (final s in shown) s.$1];
+}
+
 /// Öffnet von der Bibliothek aus das Buch und darin das erste Highlight.
 Future<void> openFirstHighlight(WidgetTester tester) async {
   await tester.tap(find.text('Thomas Mann').last);
@@ -120,6 +161,19 @@ Future<void> openFirstHighlight(WidgetTester tester) async {
   await tester.drag(find.byType(Scrollable).first, const Offset(0, -400));
   await tester.pumpAndSettle();
   await tester.tap(highlight);
+  await tester.pumpAndSettle();
+}
+
+/// Öffnet das Menü am Highlight mit [text] und wählt [item].
+Future<void> chooseInHighlightMenu(WidgetTester tester, String text, String item) async {
+  final quote = find.text(text);
+  await tester.scrollUntilVisible(quote, 200, scrollable: find.byType(Scrollable).first);
+  await tester.drag(find.byType(Scrollable).first, const Offset(0, -400));
+  await tester.pumpAndSettle();
+  final card = find.ancestor(of: quote, matching: find.byType(Card));
+  await tester.tap(find.descendant(of: card, matching: find.byIcon(Icons.more_horiz)));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text(item));
   await tester.pumpAndSettle();
 }
 
@@ -247,6 +301,7 @@ void main() {
     await pumpApp(tester);
     await tester.tap(find.byTooltip('Einstellungen'));
     await tester.pumpAndSettle();
+    expect(find.text('Readmem v$appVersion'), findsOneWidget);
     await tester.tap(find.text('Deutsch'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Español').last);
@@ -331,7 +386,6 @@ void main() {
 
   testWidgets('Buchsuche: Treffer wählen legt das Buch an und öffnet es', (tester) async {
     final search = BookSearch(
-      googleApiKey: '',
       client: MockClient((request) async => http.Response.bytes(
             utf8.encode(jsonEncode({
               'docs': [
@@ -360,9 +414,34 @@ void main() {
     expect(find.text('Keine Highlights'), findsOneWidget);
   });
 
+  testWidgets('Buchsuche: Treffer von Open Library und DNB in einer Liste', (tester) async {
+    final search = BookSearch(
+      client: MockClient((request) async => request.url.host == 'openlibrary.org'
+          ? http.Response.bytes(
+              utf8.encode(jsonEncode({
+                'docs': [
+                  {
+                    'title': 'Hard Land',
+                    'author_name': ['Benedict Wells'],
+                    'first_publish_year': 2021,
+                  },
+                ],
+              })),
+              200,
+            )
+          : http.Response.bytes(utf8.encode(dnbBody), 200)),
+    );
+    await pumpApp(tester, home: AddBookScreen(search: search));
+    await tester.enterText(find.byType(TextField), 'benedict wells');
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pumpAndSettle();
+    // Ohne Knopf: beide Kataloge sind schon gefragt.
+    expect(find.text('2021'), findsOneWidget);
+    expect(find.text('2024 · DNB'), findsOneWidget);
+  });
+
   testWidgets('Buchsuche: ohne Treffer bleibt die manuelle Eingabe', (tester) async {
     final search = BookSearch(
-      googleApiKey: '',
       client: MockClient((request) async => http.Response('{"docs": []}', 200)),
     );
     await pumpApp(tester, home: AddBookScreen(search: search));
@@ -399,5 +478,169 @@ void main() {
     expect(find.text('2 Highlights'), findsOneWidget);
     await tester.drag(find.byType(Scrollable).first, const Offset(0, -600));
     await tester.pumpAndSettle();
+  });
+
+  test('Sortierung der Bibliothek', () async {
+    await seedSortableBooks();
+    List<String> order(LibrarySort sort) => [for (final b in library.sortedBooks(sort)) b.title];
+    expect(order(LibrarySort.recent),
+        ['Zeit der Wünsche', 'Ärger im Paradies', 'Buddenbrooks', 'Anonym']);
+    expect(order(LibrarySort.added),
+        ['Ärger im Paradies', 'Buddenbrooks', 'Zeit der Wünsche', 'Anonym']);
+    expect(order(LibrarySort.title),
+        ['Anonym', 'Ärger im Paradies', 'Buddenbrooks', 'Zeit der Wünsche']);
+    // Aichinger, Horváth, Mann; ohne Autor am Ende.
+    expect(order(LibrarySort.author),
+        ['Ärger im Paradies', 'Zeit der Wünsche', 'Buddenbrooks', 'Anonym']);
+    expect(order(LibrarySort.highlights),
+        ['Buddenbrooks', 'Zeit der Wünsche', 'Ärger im Paradies', 'Anonym']);
+  });
+
+  testWidgets('Bibliothek: Sortierung wählen und merken', (tester) async {
+    await seedSortableBooks();
+    await pumpApp(tester);
+    expect(shownTitles(tester),
+        ['Zeit der Wünsche', 'Ärger im Paradies', 'Buddenbrooks', 'Anonym']);
+
+    await tester.tap(find.byIcon(Icons.sort));
+    await tester.pumpAndSettle();
+    expect(find.text('Zuletzt benutzt'), findsOneWidget);
+    await tester.tap(find.widgetWithText(
+        CheckedPopupMenuItem<LibrarySort>, 'Autor nach Nachname (A–Z)'));
+    await tester.pumpAndSettle();
+    expect(shownTitles(tester),
+        ['Ärger im Paradies', 'Zeit der Wünsche', 'Buddenbrooks', 'Anonym']);
+
+    // Die Wahl überdauert einen Neustart der App.
+    final prefs = await SharedPreferences.getInstance();
+    expect(SettingsStore(prefs).librarySort, LibrarySort.author);
+  });
+
+  testWidgets('Bibliothek: Suchbegriff mit dem x löschen', (tester) async {
+    await seedSortableBooks();
+    await pumpApp(tester);
+    expect(find.byIcon(Icons.close), findsNothing);
+
+    await tester.enterText(find.byType(TextField), 'horvath');
+    await tester.pumpAndSettle();
+    expect(shownTitles(tester), ['Zeit der Wünsche']);
+
+    await tester.tap(find.byIcon(Icons.close));
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(TextField, 'horvath'), findsNothing);
+    expect(shownTitles(tester), hasLength(4));
+  });
+
+  testWidgets('Bibliothek: Suchbegriff wandert in die Buchsuche', (tester) async {
+    await seedSortableBooks();
+    await pumpApp(tester);
+    await tester.enterText(find.byType(TextField), 'Stiller');
+    await tester.pumpAndSettle();
+    expect(find.text('Kein Buch passt zur Suche.'), findsOneWidget);
+    expect(find.text('„Stiller“ in der Buchdatenbank suchen'), findsOneWidget);
+
+    await tester.tap(find.text('Buch hinzufügen'));
+    await tester.pumpAndSettle();
+    expect(find.text('Buch suchen'), findsOneWidget);
+    expect(find.widgetWithText(TextField, 'Stiller'), findsOneWidget);
+  });
+
+  testWidgets('Buchsuche: vorbelegter Begriff sucht sofort', (tester) async {
+    final queries = <Uri>[];
+    final search = BookSearch(
+      client: MockClient((request) async {
+        queries.add(request.url);
+        return request.url.host == 'openlibrary.org'
+            ? http.Response.bytes(
+                utf8.encode(jsonEncode({
+                  'docs': [
+                    {'title': 'Buddenbrooks', 'author_name': ['Thomas Mann'], 'first_publish_year': 1901},
+                  ],
+                })),
+                200,
+              )
+            : http.Response('', 500);
+      }),
+    );
+    await pumpApp(tester, home: AddBookScreen(search: search, initialQuery: 'budden'));
+    expect(find.text('1901'), findsOneWidget);
+    expect(queries.first.queryParameters['q'], 'budden');
+  });
+
+  testWidgets('Buchsuche: Barcode scannen sucht nach der ISBN', (tester) async {
+    final queries = <Uri>[];
+    final search = BookSearch(
+      client: MockClient((request) async {
+        queries.add(request.url);
+        return request.url.host == 'openlibrary.org'
+            ? http.Response.bytes(
+                utf8.encode(jsonEncode({
+                  'docs': [
+                    {'title': 'Stiller', 'author_name': ['Max Frisch'], 'first_publish_year': 1954},
+                  ],
+                })),
+                200,
+              )
+            : http.Response('', 500);
+      }),
+    );
+    await pumpApp(
+      tester,
+      home: AddBookScreen(search: search, scanIsbn: (_) async => '9783518366059'),
+    );
+    // Der Scanner hat nur einen Knopf mit Beschriftung, kein Symbol oben rechts.
+    expect(find.byIcon(Icons.barcode_reader), findsOneWidget);
+    await tester.tap(find.text('Barcode scannen'));
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(TextField, '9783518366059'), findsOneWidget);
+    expect(find.text('Max Frisch'), findsOneWidget);
+    expect(queries.first.queryParameters['q'], '9783518366059');
+  });
+
+  group('Highlight teilen', () {
+    late List<ShareParams> shared;
+    setUp(() {
+      shared = [];
+      shareSink = (params) async => shared.add(params);
+    });
+
+    testWidgets('Ohne Notiz öffnet sich gleich das Teilen-Menü', (tester) async {
+      await seedBook();
+      await pumpApp(tester);
+      await tester.tap(find.text('Thomas Mann').last);
+      await tester.pumpAndSettle();
+      await chooseInHighlightMenu(tester, 'Die Zeit ist ein Geheimnis.', 'Teilen');
+
+      expect(find.text('Highlight teilen'), findsNothing);
+      expect(shared, hasLength(1));
+      expect(shared.single.text,
+          '„Die Zeit ist ein Geheimnis.“\n— Thomas Mann, Der Zauberberg\n\nvia Readmem');
+      expect(shared.single.subject, 'Der Zauberberg');
+      expect(shared.single.sharePositionOrigin, isNotNull);
+    });
+
+    testWidgets('Mit Notiz: wählen, ob sie mitgeht; die Wahl bleibt', (tester) async {
+      await seedBook();
+      await pumpApp(tester);
+      await tester.tap(find.text('Thomas Mann').last);
+      await tester.pumpAndSettle();
+      await chooseInHighlightMenu(tester, 'Zweites Highlight mit Notiz.', 'Teilen');
+
+      expect(find.text('Highlight teilen'), findsOneWidget);
+      String preview() => tester.widget<Text>(find.byKey(const Key('sharePreview'))).data!;
+      expect(preview(), contains('Dazu fällt mir etwas ein.'));
+
+      await tester.tap(find.text('Meine Notiz mitteilen'));
+      await tester.pumpAndSettle();
+      expect(preview(), isNot(contains('Dazu fällt mir etwas ein.')));
+      expect(settings.shareIncludeNote, isFalse);
+      expect(SettingsStore(await SharedPreferences.getInstance()).shareIncludeNote, isFalse);
+
+      await tester.tap(find.widgetWithText(FilledButton, 'Teilen'));
+      await tester.pumpAndSettle();
+      expect(shared.single.text,
+          '„Zweites Highlight mit Notiz.“\n— Thomas Mann, Der Zauberberg\n\nvia Readmem');
+      expect(find.text('Highlight teilen'), findsNothing);
+    });
   });
 }

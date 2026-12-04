@@ -10,6 +10,7 @@ import '../data/library_store.dart';
 import '../data/models.dart';
 import '../l10n/l10n.dart';
 import '../widgets/book_cover.dart';
+import '../widgets/text_menu.dart';
 
 /// Buch von Hand anlegen, wenn die Buchdatenbank es nicht kennt. Gibt das
 /// angelegte [Book] zurück.
@@ -100,6 +101,7 @@ class _ManualBookScreenState extends State<ManualBookScreen> {
             ),
             const SizedBox(height: 12),
             TextFormField(
+              contextMenuBuilder: menuWithoutScanText,
               controller: _title,
               autofocus: widget.initialTitle.isEmpty,
               textCapitalization: TextCapitalization.sentences,
@@ -110,6 +112,7 @@ class _ManualBookScreenState extends State<ManualBookScreen> {
             ),
             const SizedBox(height: 16),
             TextFormField(
+              contextMenuBuilder: menuWithoutScanText,
               controller: _authors,
               textCapitalization: TextCapitalization.words,
               textInputAction: TextInputAction.done,

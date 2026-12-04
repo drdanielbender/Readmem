@@ -3,6 +3,24 @@ import 'package:sqflite/sqflite.dart';
 
 import 'models.dart';
 
+/// Reihenfolgen, in denen die Bibliothek ihre Bücher zeigen kann.
+enum LibrarySort {
+  /// Zuletzt benutzte zuerst (neuestes Highlight, sonst Anlagedatum).
+  recent,
+
+  /// Zuletzt hinzugefügte zuerst.
+  added,
+
+  /// Titel von A bis Z.
+  title,
+
+  /// Nachname des ersten Autors von A bis Z; Bücher ohne Autor am Ende.
+  author,
+
+  /// Bücher mit den meisten Highlights zuerst.
+  highlights,
+}
+
 /// Bücher und Highlights: im Speicher für die Oberfläche, jede Änderung sofort
 /// in SQLite.
 class LibraryStore extends ChangeNotifier {
@@ -17,7 +35,10 @@ class LibraryStore extends ChangeNotifier {
       ..clear()
       ..addAll((await _db.query('books')).map(Book.fromRow));
     _highlights.clear();
-    final rows = await _db.query('highlights', orderBy: 'created_at DESC, id DESC');
+    final rows = await _db.query(
+      'highlights',
+      orderBy: 'created_at DESC, id DESC',
+    );
     for (final h in rows.map(Highlight.fromRow)) {
       _highlights.putIfAbsent(h.bookId, () => []).add(h);
     }
@@ -25,10 +46,36 @@ class LibraryStore extends ChangeNotifier {
   }
 
   /// Bücher, zuletzt benutzte zuerst (neuestes Highlight, sonst Anlagedatum).
-  List<Book> get books {
-    final sorted = [..._books];
-    sorted.sort((a, b) => lastActivity(b).compareTo(lastActivity(a)));
-    return sorted;
+  List<Book> get books => sortedBooks(LibrarySort.recent);
+
+  /// Bücher in der gewählten Reihenfolge. Bei Gleichstand stehen zuletzt
+  /// benutzte Bücher vorn, damit die Reihenfolge immer feststeht.
+  List<Book> sortedBooks(LibrarySort sort) {
+    int recent(Book a, Book b) => lastActivity(b).compareTo(lastActivity(a));
+    int byTitle(Book a, Book b) => titleSortKey(a.title).compareTo(titleSortKey(b.title));
+    int byAuthor(Book a, Book b) {
+      final ka = authorSortKey(a.authors);
+      final kb = authorSortKey(b.authors);
+      if (ka.isEmpty != kb.isEmpty) return ka.isEmpty ? 1 : -1;
+      return ka.compareTo(kb);
+    }
+
+    final List<int Function(Book, Book)> order = switch (sort) {
+      LibrarySort.recent => [recent],
+      LibrarySort.added => [(a, b) => b.addedAt.compareTo(a.addedAt)],
+      LibrarySort.title => [byTitle, byAuthor],
+      LibrarySort.author => [byAuthor, byTitle],
+      LibrarySort.highlights => [
+          (a, b) => highlightsOf(b.id!).length.compareTo(highlightsOf(a.id!).length),
+        ],
+    };
+    return [..._books]..sort((a, b) {
+        for (final compare in [...order, recent]) {
+          final result = compare(a, b);
+          if (result != 0) return result;
+        }
+        return (b.id ?? 0).compareTo(a.id ?? 0);
+      });
   }
 
   bool get isEmpty => _books.isEmpty;
@@ -96,7 +143,12 @@ class LibraryStore extends ChangeNotifier {
 
   /// Speichert geänderte Felder eines Buchs.
   Future<void> updateBook(Book book) async {
-    await _db.update('books', book.toRow(), where: 'id = ?', whereArgs: [book.id]);
+    await _db.update(
+      'books',
+      book.toRow(),
+      where: 'id = ?',
+      whereArgs: [book.id],
+    );
     notifyListeners();
   }
 
