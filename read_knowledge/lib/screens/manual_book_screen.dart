@@ -3,9 +3,9 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path/path.dart' as p;
-import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
 
+import '../data/app_files.dart';
 import '../data/library_store.dart';
 import '../data/models.dart';
 import '../l10n/l10n.dart';
@@ -45,12 +45,12 @@ class _ManualBookScreenState extends State<ManualBookScreen> {
     }
     if (picked == null) return;
     // Der Picker liefert eine temporäre Datei; das Cover muss dauerhaft bleiben.
-    final documents = await getApplicationDocumentsDirectory();
-    final dir = Directory(p.join(documents.path, 'covers'));
-    await dir.create(recursive: true);
-    final target = p.join(dir.path, 'cover_${DateTime.now().millisecondsSinceEpoch}.jpg');
-    await File(picked.path).copy(target);
-    if (mounted) setState(() => _coverPath = target);
+    // Gespeichert wird der Pfad relativ zum App-Ordner (siehe resolveAppFile).
+    final relative = p.join(coversDirName, 'cover_${DateTime.now().millisecondsSinceEpoch}.jpg');
+    final target = File(resolveAppFile(relative));
+    await target.parent.create(recursive: true);
+    await File(picked.path).copy(target.path);
+    if (mounted) setState(() => _coverPath = relative);
   }
 
   Future<void> _save() async {

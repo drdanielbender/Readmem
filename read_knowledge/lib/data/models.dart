@@ -28,7 +28,8 @@ class Book {
   String title;
   String authors;
 
-  /// http(s)-Adresse oder Pfad einer lokalen Bilddatei.
+  /// http(s)-Adresse oder Bilddatei der App, relativ zu `appDocumentsPath`
+  /// ("covers/cover_1.jpg").
   String? coverUrl;
   String? isbn;
   int? year;

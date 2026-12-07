@@ -231,7 +231,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyBody =>
-      'Photos, recognized text, highlights and notes stay on this device. Only when you search for a book is the search term sent to the book database (Open Library and the German National Library).';
+      'Photos, recognized text, highlights and notes stay on this device. Only when you search for a book is the search term sent to the book database (Open Library and the German National Library). A backup leaves the device only when you save it somewhere yourself.';
 
   @override
   String highlightCount(int count) {
@@ -348,4 +348,147 @@ class AppLocalizationsEn extends AppLocalizations {
   String shareFooter(String app) {
     return 'via $app';
   }
+
+  @override
+  String get backupHeading => 'Backup';
+
+  @override
+  String get backupSave => 'Save backup…';
+
+  @override
+  String get backupSaveHint =>
+      'Books, highlights, notes, covers and settings in one file, e.g. for Google Drive or iCloud Drive';
+
+  @override
+  String backupLast(String date) {
+    return 'Last backup: $date';
+  }
+
+  @override
+  String get backupCreating => 'Creating backup…';
+
+  @override
+  String get backupCreateFailed => 'The backup could not be created.';
+
+  @override
+  String get backupRestore => 'Restore from backup…';
+
+  @override
+  String get backupRestoreHint =>
+      'Replaces the current library with a backup file';
+
+  @override
+  String get backupPassword => 'Password protection';
+
+  @override
+  String get backupPasswordHint =>
+      'Backups can only be opened with your password. A forgotten password cannot be recovered.';
+
+  @override
+  String get backupSetPasswordTitle => 'Password for backups';
+
+  @override
+  String get backupPasswordOffTitle => 'Turn off password protection?';
+
+  @override
+  String get backupPasswordOffBody =>
+      'New backups will be saved without a password, so anyone who has the file can open it. Backups you already made stay protected and still need your password.';
+
+  @override
+  String get backupPasswordOffAction => 'Turn off';
+
+  @override
+  String get backupPasswordField => 'Password';
+
+  @override
+  String get backupPasswordRepeat => 'Repeat password';
+
+  @override
+  String get backupPasswordTooShort => 'At least 4 characters';
+
+  @override
+  String get backupPasswordMismatch => 'The passwords don\'t match.';
+
+  @override
+  String get backupEnterPasswordTitle => 'Protected backup';
+
+  @override
+  String get backupEnterPasswordBody =>
+      'Enter the password that was set when this backup was made.';
+
+  @override
+  String get backupWrongPassword => 'Wrong password.';
+
+  @override
+  String get backupRestoreConfirmTitle => 'Restore backup?';
+
+  @override
+  String backupRestoreConfirmBody(
+    String date,
+    String books,
+    String highlights,
+  ) {
+    return 'Backup from $date: $books, $highlights.\n\nIt replaces your current library. A copy of the current library is kept, so you can undo this in Settings.';
+  }
+
+  @override
+  String get backupRestoreAction => 'Restore';
+
+  @override
+  String get backupRestoring => 'Restoring…';
+
+  @override
+  String get backupRestored => 'Library restored.';
+
+  @override
+  String get backupRestoreFailed =>
+      'The backup could not be restored. Your library is unchanged.';
+
+  @override
+  String get backupUndo => 'Undo last restore';
+
+  @override
+  String backupUndoHint(String date) {
+    return 'Brings back the library as it was on $date';
+  }
+
+  @override
+  String get backupUndoConfirmTitle => 'Undo restore?';
+
+  @override
+  String backupUndoConfirmBody(String date) {
+    return 'Your library goes back to how it was on $date. Changes made since the restore are lost.';
+  }
+
+  @override
+  String get backupUndoAction => 'Undo';
+
+  @override
+  String get backupUndone => 'Restore undone.';
+
+  @override
+  String get backupErrorNotABackup => 'This file is not a Readmem backup.';
+
+  @override
+  String get backupErrorTooNew =>
+      'This backup was made with a newer version of Readmem. Please update the app first.';
+
+  @override
+  String get backupErrorDamaged =>
+      'The backup file is damaged and cannot be read.';
+
+  @override
+  String bookCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count books',
+      one: '1 book',
+      zero: 'No books',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ok => 'OK';
 }

@@ -5,9 +5,17 @@
 # immer als Update, damit Bibliothek und Highlights erhalten bleiben
 # (adb install -r bzw. devicectl; nie `flutter install`, das löscht die Daten).
 #
+# Optional wird die APK zusätzlich als readmem-<version>.apk in einen eigenen
+# Ordner kopiert. Dafür tool/build.local.example.sh nach tool/build.local.sh
+# kopieren und APK_COPY_DIR setzen (build.local.sh ist von Git ignoriert).
+#
 # Aufruf:  tool/build.sh [android|ios|all]   (Standard: all)
 set -euo pipefail
 cd "$(dirname "$0")/.."
+
+# Persönliche Einstellungen dieses Rechners, falls vorhanden.
+APK_COPY_DIR=""
+if [[ -f tool/build.local.sh ]]; then source tool/build.local.sh; fi
 
 target="${1:-all}"
 case "$target" in android|ios|all) ;; *) echo "Aufruf: tool/build.sh [android|ios|all]" >&2; exit 2 ;; esac
@@ -36,6 +44,12 @@ echo "Readmem v$version (Build $build)"
 if [[ "$target" == android || "$target" == all ]]; then
   flutter build apk --release
   apk=build/app/outputs/flutter-apk/app-release.apk
+  # Optional: jede APK mit Versionsnummer in den eigenen Ordner (APK_COPY_DIR).
+  if [[ -n "$APK_COPY_DIR" ]]; then
+    mkdir -p "$APK_COPY_DIR"
+    cp "$apk" "$APK_COPY_DIR/readmem-$version.apk"
+    echo "APK kopiert nach $APK_COPY_DIR/readmem-$version.apk"
+  fi
   adb="${ANDROID_HOME:-$HOME/Library/Android/sdk}/platform-tools/adb"
   serials="$("$adb" devices 2>/dev/null | awk 'NR > 1 && $2 == "device" { print $1 }')"
   if [[ -z "$serials" ]]; then

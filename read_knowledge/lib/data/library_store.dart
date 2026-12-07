@@ -177,4 +177,22 @@ class LibraryStore extends ChangeNotifier {
     _highlights[highlight.bookId]?.removeWhere((h) => h.id == highlight.id);
     notifyListeners();
   }
+
+  /// Ersetzt die ganze Bibliothek, etwa beim Wiederherstellen einer Sicherung.
+  /// Die Bücher behalten ihre IDs, damit die Highlights auf sie zeigen. Alles
+  /// geschieht in einer Transaktion: Scheitert ein Schritt, bleibt die alte
+  /// Bibliothek unverändert.
+  Future<void> replaceAll(List<Book> books, List<Highlight> highlights) async {
+    await _db.transaction((txn) async {
+      await txn.delete('highlights');
+      await txn.delete('books');
+      for (final book in books) {
+        await txn.insert('books', {...book.toRow(), 'id': book.id});
+      }
+      for (final highlight in highlights) {
+        await txn.insert('highlights', highlight.toRow());
+      }
+    });
+    await load();
+  }
 }

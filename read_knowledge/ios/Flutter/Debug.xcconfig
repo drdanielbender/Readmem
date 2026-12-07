@@ -1,1 +1,4 @@
 #include "Generated.xcconfig"
+
+// Persönliche Signatur (DEVELOPMENT_TEAM) steht in Local.xcconfig, nicht im Repo.
+#include? "Local.xcconfig"

@@ -1,6 +1,7 @@
 // Oberflächentests mit einer Datenbank-Attrappe: Die Seiten werden wirklich
 // aufgebaut, Layoutfehler (Überläufe) lassen die Tests scheitern.
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -12,64 +13,20 @@ import 'package:read_knowledge/data/models.dart';
 import 'package:read_knowledge/data/settings_store.dart';
 import 'package:read_knowledge/main.dart';
 import 'package:read_knowledge/screens/add_book_screen.dart';
+import 'package:read_knowledge/services/backup_service.dart';
 import 'package:read_knowledge/services/book_search.dart';
 import 'package:read_knowledge/version.dart';
 import 'package:read_knowledge/widgets/share_highlight_sheet.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:sqflite/sqflite.dart';
 
 import 'dnb_fixture.dart';
-
-/// Hält Zeilen im Speicher; versteht genau die Aufrufe, die [LibraryStore] macht.
-class FakeDatabase implements Database {
-  final tables = <String, List<Map<String, Object?>>>{'books': [], 'highlights': []};
-  int _nextId = 1;
-
-  @override
-  Future<int> insert(String table, Map<String, Object?> values,
-      {String? nullColumnHack, ConflictAlgorithm? conflictAlgorithm}) async {
-    final id = _nextId++;
-    tables[table]!.add({...values, 'id': id});
-    return id;
-  }
-
-  @override
-  Future<int> update(String table, Map<String, Object?> values,
-      {String? where, List<Object?>? whereArgs, ConflictAlgorithm? conflictAlgorithm}) async {
-    expect(where, 'id = ?');
-    final row = tables[table]!.firstWhere((r) => r['id'] == whereArgs!.single);
-    row.addAll(values);
-    return 1;
-  }
-
-  @override
-  Future<int> delete(String table, {String? where, List<Object?>? whereArgs}) async {
-    expect(where, 'id = ?');
-    tables[table]!.removeWhere((r) => r['id'] == whereArgs!.single);
-    return 1;
-  }
-
-  @override
-  Future<List<Map<String, Object?>>> query(String table,
-          {bool? distinct,
-          List<String>? columns,
-          String? where,
-          List<Object?>? whereArgs,
-          String? groupBy,
-          String? having,
-          String? orderBy,
-          int? limit,
-          int? offset}) async =>
-      [...tables[table]!];
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
+import 'fake_database.dart';
 
 late FakeDatabase db;
 late LibraryStore library;
 late SettingsStore settings;
+late BackupService backup;
 
 Future<void> pumpApp(WidgetTester tester, {Widget? home}) async {
   await tester.pumpWidget(
@@ -77,6 +34,7 @@ Future<void> pumpApp(WidgetTester tester, {Widget? home}) async {
       providers: [
         ChangeNotifierProvider.value(value: settings),
         ChangeNotifierProvider.value(value: library),
+        ChangeNotifierProvider.value(value: backup),
       ],
       child: home == null
           ? const ReadKnowledgeApp()
@@ -180,9 +138,22 @@ Future<void> chooseInHighlightMenu(WidgetTester tester, String text, String item
 void main() {
   setUp(() async {
     SharedPreferences.setMockInitialValues({'language': 'de'});
-    settings = SettingsStore(await SharedPreferences.getInstance());
+    final prefs = await SharedPreferences.getInstance();
+    settings = SettingsStore(prefs);
     db = FakeDatabase();
     library = LibraryStore(db);
+    final dir = Directory.systemTemp.createTempSync('readmem_test');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    backup = BackupService(
+      library: library,
+      settings: settings,
+      prefs: prefs,
+      vault: MemoryVault(),
+      tempPath: dir.path,
+      documentsPathOverride: dir.path,
+      loadRemoteCover: (_) async => null,
+      platform: 'test',
+    );
   });
 
   testWidgets('Leere Bibliothek lädt zum ersten Buch ein', (tester) async {
@@ -301,7 +272,10 @@ void main() {
     await pumpApp(tester);
     await tester.tap(find.byTooltip('Einstellungen'));
     await tester.pumpAndSettle();
+    // Die Versionsnummer steht ganz unten.
+    await tester.scrollUntilVisible(find.text('Readmem v$appVersion'), 200);
     expect(find.text('Readmem v$appVersion'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Deutsch'), -200);
     await tester.tap(find.text('Deutsch'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Español').last);

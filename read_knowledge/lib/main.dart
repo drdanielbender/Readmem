@@ -2,15 +2,19 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'data/app_files.dart';
 import 'data/database.dart';
 import 'data/library_store.dart';
 import 'data/settings_store.dart';
 import 'l10n/l10n.dart';
 import 'screens/library_screen.dart';
+import 'services/backup_service.dart';
 import 'theme.dart';
+import 'version.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -22,15 +26,27 @@ Future<void> main() async {
   // Die Markier-Ansicht ist für das Hochformat gebaut und getestet.
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
 
-  final settings = SettingsStore(await SharedPreferences.getInstance());
+  appDocumentsPath = (await getApplicationDocumentsDirectory()).path;
+  final prefs = await SharedPreferences.getInstance();
+  final settings = SettingsStore(prefs);
   final library = LibraryStore(await openAppDatabase());
   await library.load();
+  final backup = BackupService(
+    library: library,
+    settings: settings,
+    prefs: prefs,
+    vault: SecurePasswordVault(),
+    tempPath: (await getTemporaryDirectory()).path,
+    appVersion: appVersion,
+  );
+  await backup.init();
 
   runApp(
     MultiProvider(
       providers: [
         ChangeNotifierProvider.value(value: settings),
         ChangeNotifierProvider.value(value: library),
+        ChangeNotifierProvider.value(value: backup),
       ],
       child: const ReadKnowledgeApp(),
     ),

@@ -529,7 +529,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyBody.
   ///
   /// In en, this message translates to:
-  /// **'Photos, recognized text, highlights and notes stay on this device. Only when you search for a book is the search term sent to the book database (Open Library and the German National Library).'**
+  /// **'Photos, recognized text, highlights and notes stay on this device. Only when you search for a book is the search term sent to the book database (Open Library and the German National Library). A backup leaves the device only when you save it somewhere yourself.'**
   String get privacyBody;
 
   /// No description provided for @highlightCount.
@@ -711,6 +711,234 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'via {app}'**
   String shareFooter(String app);
+
+  /// No description provided for @backupHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup'**
+  String get backupHeading;
+
+  /// No description provided for @backupSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save backup…'**
+  String get backupSave;
+
+  /// No description provided for @backupSaveHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Books, highlights, notes, covers and settings in one file, e.g. for Google Drive or iCloud Drive'**
+  String get backupSaveHint;
+
+  /// No description provided for @backupLast.
+  ///
+  /// In en, this message translates to:
+  /// **'Last backup: {date}'**
+  String backupLast(String date);
+
+  /// No description provided for @backupCreating.
+  ///
+  /// In en, this message translates to:
+  /// **'Creating backup…'**
+  String get backupCreating;
+
+  /// No description provided for @backupCreateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The backup could not be created.'**
+  String get backupCreateFailed;
+
+  /// No description provided for @backupRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore from backup…'**
+  String get backupRestore;
+
+  /// No description provided for @backupRestoreHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Replaces the current library with a backup file'**
+  String get backupRestoreHint;
+
+  /// No description provided for @backupPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Password protection'**
+  String get backupPassword;
+
+  /// No description provided for @backupPasswordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Backups can only be opened with your password. A forgotten password cannot be recovered.'**
+  String get backupPasswordHint;
+
+  /// No description provided for @backupSetPasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Password for backups'**
+  String get backupSetPasswordTitle;
+
+  /// No description provided for @backupPasswordOffTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off password protection?'**
+  String get backupPasswordOffTitle;
+
+  /// No description provided for @backupPasswordOffBody.
+  ///
+  /// In en, this message translates to:
+  /// **'New backups will be saved without a password, so anyone who has the file can open it. Backups you already made stay protected and still need your password.'**
+  String get backupPasswordOffBody;
+
+  /// No description provided for @backupPasswordOffAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off'**
+  String get backupPasswordOffAction;
+
+  /// No description provided for @backupPasswordField.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get backupPasswordField;
+
+  /// No description provided for @backupPasswordRepeat.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat password'**
+  String get backupPasswordRepeat;
+
+  /// No description provided for @backupPasswordTooShort.
+  ///
+  /// In en, this message translates to:
+  /// **'At least 4 characters'**
+  String get backupPasswordTooShort;
+
+  /// No description provided for @backupPasswordMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'The passwords don\'t match.'**
+  String get backupPasswordMismatch;
+
+  /// No description provided for @backupEnterPasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Protected backup'**
+  String get backupEnterPasswordTitle;
+
+  /// No description provided for @backupEnterPasswordBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the password that was set when this backup was made.'**
+  String get backupEnterPasswordBody;
+
+  /// No description provided for @backupWrongPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong password.'**
+  String get backupWrongPassword;
+
+  /// No description provided for @backupRestoreConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore backup?'**
+  String get backupRestoreConfirmTitle;
+
+  /// No description provided for @backupRestoreConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup from {date}: {books}, {highlights}.\n\nIt replaces your current library. A copy of the current library is kept, so you can undo this in Settings.'**
+  String backupRestoreConfirmBody(String date, String books, String highlights);
+
+  /// No description provided for @backupRestoreAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get backupRestoreAction;
+
+  /// No description provided for @backupRestoring.
+  ///
+  /// In en, this message translates to:
+  /// **'Restoring…'**
+  String get backupRestoring;
+
+  /// No description provided for @backupRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'Library restored.'**
+  String get backupRestored;
+
+  /// No description provided for @backupRestoreFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The backup could not be restored. Your library is unchanged.'**
+  String get backupRestoreFailed;
+
+  /// No description provided for @backupUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo last restore'**
+  String get backupUndo;
+
+  /// No description provided for @backupUndoHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Brings back the library as it was on {date}'**
+  String backupUndoHint(String date);
+
+  /// No description provided for @backupUndoConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo restore?'**
+  String get backupUndoConfirmTitle;
+
+  /// No description provided for @backupUndoConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your library goes back to how it was on {date}. Changes made since the restore are lost.'**
+  String backupUndoConfirmBody(String date);
+
+  /// No description provided for @backupUndoAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get backupUndoAction;
+
+  /// No description provided for @backupUndone.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore undone.'**
+  String get backupUndone;
+
+  /// No description provided for @backupErrorNotABackup.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is not a Readmem backup.'**
+  String get backupErrorNotABackup;
+
+  /// No description provided for @backupErrorTooNew.
+  ///
+  /// In en, this message translates to:
+  /// **'This backup was made with a newer version of Readmem. Please update the app first.'**
+  String get backupErrorTooNew;
+
+  /// No description provided for @backupErrorDamaged.
+  ///
+  /// In en, this message translates to:
+  /// **'The backup file is damaged and cannot be read.'**
+  String get backupErrorDamaged;
+
+  /// No description provided for @bookCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No books} =1{1 book} other{{count} books}}'**
+  String bookCount(int count);
+
+  /// No description provided for @ok.
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get ok;
 }
 
 class _AppLocalizationsDelegate

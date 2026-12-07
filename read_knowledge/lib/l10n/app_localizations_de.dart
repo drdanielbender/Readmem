@@ -232,7 +232,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get privacyBody =>
-      'Fotos, erkannter Text, Highlights und Notizen bleiben auf diesem Gerät. Nur bei der Buchsuche wird der Suchbegriff an die Buchdatenbank gesendet (Open Library und Deutsche Nationalbibliothek).';
+      'Fotos, erkannter Text, Highlights und Notizen bleiben auf diesem Gerät. Nur bei der Buchsuche wird der Suchbegriff an die Buchdatenbank gesendet (Open Library und Deutsche Nationalbibliothek). Eine Sicherung verlässt das Gerät nur, wenn du sie selbst irgendwo speicherst.';
 
   @override
   String highlightCount(int count) {
@@ -349,4 +349,149 @@ class AppLocalizationsDe extends AppLocalizations {
   String shareFooter(String app) {
     return 'via $app';
   }
+
+  @override
+  String get backupHeading => 'Sicherung';
+
+  @override
+  String get backupSave => 'Sicherung speichern …';
+
+  @override
+  String get backupSaveHint =>
+      'Bücher, Highlights, Notizen, Cover und Einstellungen in einer Datei, z. B. für Google Drive oder iCloud Drive';
+
+  @override
+  String backupLast(String date) {
+    return 'Letzte Sicherung: $date';
+  }
+
+  @override
+  String get backupCreating => 'Sicherung wird erstellt …';
+
+  @override
+  String get backupCreateFailed =>
+      'Die Sicherung konnte nicht erstellt werden.';
+
+  @override
+  String get backupRestore => 'Aus Sicherung wiederherstellen …';
+
+  @override
+  String get backupRestoreHint =>
+      'Ersetzt die aktuelle Bibliothek durch eine Sicherungsdatei';
+
+  @override
+  String get backupPassword => 'Passwortschutz';
+
+  @override
+  String get backupPasswordHint =>
+      'Sicherungen lassen sich nur mit deinem Passwort öffnen. Ein vergessenes Passwort lässt sich nicht wiederherstellen.';
+
+  @override
+  String get backupSetPasswordTitle => 'Passwort für Sicherungen';
+
+  @override
+  String get backupPasswordOffTitle => 'Passwortschutz ausschalten?';
+
+  @override
+  String get backupPasswordOffBody =>
+      'Neue Sicherungen werden ohne Passwort gespeichert; wer die Datei hat, kann sie öffnen. Sicherungen, die du schon gemacht hast, bleiben geschützt und brauchen weiter dein Passwort.';
+
+  @override
+  String get backupPasswordOffAction => 'Ausschalten';
+
+  @override
+  String get backupPasswordField => 'Passwort';
+
+  @override
+  String get backupPasswordRepeat => 'Passwort wiederholen';
+
+  @override
+  String get backupPasswordTooShort => 'Mindestens 4 Zeichen';
+
+  @override
+  String get backupPasswordMismatch => 'Die Passwörter stimmen nicht überein.';
+
+  @override
+  String get backupEnterPasswordTitle => 'Geschützte Sicherung';
+
+  @override
+  String get backupEnterPasswordBody =>
+      'Gib das Passwort ein, das beim Erstellen dieser Sicherung galt.';
+
+  @override
+  String get backupWrongPassword => 'Falsches Passwort.';
+
+  @override
+  String get backupRestoreConfirmTitle => 'Sicherung wiederherstellen?';
+
+  @override
+  String backupRestoreConfirmBody(
+    String date,
+    String books,
+    String highlights,
+  ) {
+    return 'Sicherung vom $date: $books, $highlights.\n\nSie ersetzt deine aktuelle Bibliothek. Eine Kopie der aktuellen Bibliothek bleibt erhalten; in den Einstellungen lässt sich das rückgängig machen.';
+  }
+
+  @override
+  String get backupRestoreAction => 'Wiederherstellen';
+
+  @override
+  String get backupRestoring => 'Wird wiederhergestellt …';
+
+  @override
+  String get backupRestored => 'Bibliothek wiederhergestellt.';
+
+  @override
+  String get backupRestoreFailed =>
+      'Die Sicherung konnte nicht wiederhergestellt werden. Deine Bibliothek ist unverändert.';
+
+  @override
+  String get backupUndo => 'Letzte Wiederherstellung rückgängig machen';
+
+  @override
+  String backupUndoHint(String date) {
+    return 'Holt die Bibliothek zurück, wie sie am $date war';
+  }
+
+  @override
+  String get backupUndoConfirmTitle => 'Wiederherstellung rückgängig machen?';
+
+  @override
+  String backupUndoConfirmBody(String date) {
+    return 'Deine Bibliothek kehrt zum Stand vom $date zurück. Änderungen seit dem Wiederherstellen gehen verloren.';
+  }
+
+  @override
+  String get backupUndoAction => 'Rückgängig machen';
+
+  @override
+  String get backupUndone => 'Wiederherstellung rückgängig gemacht.';
+
+  @override
+  String get backupErrorNotABackup =>
+      'Diese Datei ist keine Readmem-Sicherung.';
+
+  @override
+  String get backupErrorTooNew =>
+      'Diese Sicherung stammt aus einer neueren Version von Readmem. Bitte aktualisiere zuerst die App.';
+
+  @override
+  String get backupErrorDamaged =>
+      'Die Sicherungsdatei ist beschädigt und lässt sich nicht lesen.';
+
+  @override
+  String bookCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Bücher',
+      one: '1 Buch',
+      zero: 'Keine Bücher',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ok => 'OK';
 }

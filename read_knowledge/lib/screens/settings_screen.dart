@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../data/settings_store.dart';
+import '../services/backup_service.dart';
+import 'backup_actions.dart';
 import '../l10n/l10n.dart';
 import '../version.dart';
 
@@ -46,6 +48,8 @@ class SettingsScreen extends StatelessWidget {
             onChanged: (code) => settings.setLanguage(code.isEmpty ? null : code),
           ),
           const Divider(height: 32),
+          const _BackupSection(),
+          const Divider(height: 32),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Text(
@@ -67,6 +71,67 @@ class SettingsScreen extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Sicherung speichern, wiederherstellen, Passwortschutz und das Rückgängigmachen
+/// des letzten Wiederherstellens.
+class _BackupSection extends StatelessWidget {
+  const _BackupSection();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final backup = context.watch<BackupService>();
+    final last = backup.lastBackupAt;
+    final safetyCopyAt = backup.safetyCopyAt;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+          child: Text(
+            l10n.backupHeading,
+            style: theme.textTheme.titleSmall?.copyWith(color: theme.colorScheme.primary),
+          ),
+        ),
+        ListTile(
+          leading: const Icon(Icons.save_alt),
+          title: Text(l10n.backupSave),
+          subtitle: Text(last == null ? l10n.backupSaveHint : l10n.backupLast(formatBackupDate(context, last))),
+          onTap: () => saveBackup(context),
+        ),
+        ListTile(
+          leading: const Icon(Icons.settings_backup_restore),
+          title: Text(l10n.backupRestore),
+          subtitle: Text(l10n.backupRestoreHint),
+          onTap: () => restoreBackup(context),
+        ),
+        SwitchListTile(
+          secondary: const Icon(Icons.lock_outline),
+          title: Text(l10n.backupPassword),
+          subtitle: Text(l10n.backupPasswordHint),
+          value: backup.passwordProtected,
+          onChanged: (on) async {
+            if (!on) {
+              if (await confirmPasswordOff(context)) await backup.setPassword(null);
+              return;
+            }
+            final password = await askNewBackupPassword(context);
+            if (password != null) await backup.setPassword(password);
+          },
+        ),
+        if (safetyCopyAt != null)
+          ListTile(
+            leading: const Icon(Icons.undo),
+            title: Text(l10n.backupUndo),
+            subtitle: Text(l10n.backupUndoHint(formatBackupDate(context, safetyCopyAt))),
+            onTap: () => undoLastRestore(context),
+          ),
+      ],
     );
   }
 }

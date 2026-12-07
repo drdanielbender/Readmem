@@ -8,6 +8,7 @@ import '../l10n/l10n.dart';
 import '../theme.dart';
 import '../widgets/book_cover.dart';
 import 'add_book_screen.dart';
+import 'backup_actions.dart';
 import 'book_screen.dart';
 import 'settings_screen.dart';
 import '../widgets/text_menu.dart';
@@ -251,6 +252,13 @@ class _EmptyLibrary extends StatelessWidget {
               color: theme.colorScheme.onSurfaceVariant,
             ),
             textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 16),
+          // Für den ersten Start auf einem neuen Telefon.
+          TextButton.icon(
+            onPressed: () => restoreBackup(context),
+            icon: const Icon(Icons.settings_backup_restore),
+            label: Text(context.l10n.backupRestore),
           ),
         ],
       ),

@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
+import '../data/app_files.dart';
+
 /// Buchcover im Format 2:3 mit weichem Schatten. Ohne Bild (oder wenn es nicht
 /// lädt) erscheint ein farbiger Einband mit dem Titel.
 class BookCover extends StatelessWidget {
@@ -18,7 +20,7 @@ class BookCover extends StatelessWidget {
   final String title;
   final String authors;
 
-  /// http(s)-Adresse oder lokaler Dateipfad.
+  /// http(s)-Adresse oder Datei der App (relativ zu [appDocumentsPath]).
   final String? coverUrl;
   final double radius;
   final bool elevated;
@@ -40,7 +42,7 @@ class BookCover extends StatelessWidget {
     final Widget image;
     if (url == null || url.isEmpty) {
       image = _placeholder();
-    } else if (url.startsWith('http')) {
+    } else if (isRemoteCover(url)) {
       image = CachedNetworkImage(
         imageUrl: url,
         fit: BoxFit.cover,
@@ -49,7 +51,7 @@ class BookCover extends StatelessWidget {
         errorWidget: (_, _, _) => _placeholder(),
       );
     } else {
-      image = Image.file(File(url), fit: BoxFit.cover, errorBuilder: (_, _, _) => _placeholder());
+      image = Image.file(File(resolveAppFile(url)), fit: BoxFit.cover, errorBuilder: (_, _, _) => _placeholder());
     }
 
     return AspectRatio(

@@ -26,6 +26,15 @@ Dies ist die Basisversion (MVP). Sie baut auf der getesteten Testversion
   Teilen-Menü von iOS bzw. Android. Hat das Highlight eine Notiz, lässt sich
   wählen, ob sie mitgeht; die Wahl bleibt für das nächste Mal. Geteilt werden
   Zitat, Autor, Titel und Seite, am Ende „via Readmem“.
+- **Sicherung:** Einstellungen → „Sicherung speichern …“ erstellt eine Datei mit
+  allen Büchern, Highlights, Notizen, Tags, Lesedaten, Coverbildern (eigene
+  Fotos und geladene Cover) und Einstellungen. Sie geht über das Teilen-Menü
+  dorthin, wo man sie haben will (Google Drive, iCloud Drive, „Dateien“ ...).
+  „Aus Sicherung wiederherstellen …“ ersetzt die Bibliothek durch eine solche
+  Datei; vorher legt die App eine Kopie der bisherigen Bibliothek an, und
+  „Letzte Wiederherstellung rückgängig machen“ holt sie zurück. Bei leerer
+  Bibliothek (neues Telefon) steht der Knopf auch auf der Startseite.
+  Optional mit Passwort (siehe unten).
 - **Sprachen:** Deutsch, Englisch, Spanisch. Standard ist die Systemsprache,
   umstellbar in den Einstellungen.
 - **Darstellung:** hell, dunkel oder wie das System, ebenfalls in den Einstellungen.
@@ -38,7 +47,39 @@ Dies ist die Basisversion (MVP). Sie baut auf der getesteten Testversion
 - Fotos dienen nur der Texterkennung (Google ML Kit, auf dem Gerät) und werden
   danach gelöscht. Gespeichert wird allein der Text.
 - Das Gerät verlassen nur der Suchbegriff der Buchsuche und der Abruf der Cover,
-  dazu ein Highlight, wenn man es selbst teilt.
+  dazu ein Highlight oder eine Sicherung, wenn man sie selbst teilt.
+- Eigene Coverfotos liegen in `covers/` im App-Ordner; in der Datenbank steht
+  der Pfad relativ dazu (`lib/data/app_files.dart`), weil sich der absolute Pfad
+  bei iOS-Updates und nach dem Wiederherstellen ändert (Datenbank-Version 3).
+
+## Sicherungsformat
+
+Eine Sicherung (`lib/services/backup_format.dart`) ist auf Android und iOS
+gleich; eine Sicherung vom Android-Telefon lässt sich auf dem iPhone
+wiederherstellen und umgekehrt. Ohne Passwort ist sie ein ZIP-Archiv
+(`Readmem-Backup-2026-12-04-1830.zip`):
+
+- `manifest.json`: Kennung `readmem-backup`, Formatversion, Zeitpunkt,
+  App-Version, Plattform, Anzahl Bücher und Highlights
+- `library.json`: Bücher und Highlights; Zeitpunkte als ISO 8601 in UTC,
+  Lesedaten als Kalendertag
+- `settings.json`: Sprache, Darstellung, Sortierung, „Notiz mitteilen“
+- `covers/book-<id>.jpg`: Coverbilder
+
+Ändert sich das Format so, dass ältere App-Versionen es falsch lesen würden,
+`backupFormatVersion` erhöhen; ältere Apps lehnen solche Sicherungen dann mit
+einer Meldung ab. Beim Wiederherstellen werden alle Cover zu Dateien der App,
+auch geladene, damit sie bleiben, wenn es die Adresse im Netz nicht mehr gibt.
+
+Mit Passwort wird das ganze Archiv mit AES-256-GCM verschlüsselt, der Schlüssel
+mit PBKDF2-HMAC-SHA256 (200 000 Runden) aus dem Passwort abgeleitet; die Datei
+endet dann auf `.readmem`. Das Passwort liegt im Schlüsselbund (iOS) bzw.
+Keystore (Android), damit spätere automatische Sicherungen ohne Nachfrage
+verschlüsseln können. Ein vergessenes Passwort lässt sich nicht ersetzen.
+
+Geplant: automatische Sicherung in einen sichtbaren Ordner „Readmem“ in Google
+Drive (Android) bzw. iCloud Drive (iPhone), täglich bei Änderungen, die 7
+neuesten bleiben. iCloud braucht das kostenpflichtige Apple Developer Program.
 
 ## Buchdatenbank
 
@@ -118,4 +159,5 @@ sonst stürzt die App bei der Texterkennung ab. `test/ios_config_test.dart` prü
   abgeschaltet, weil ML Kit damit zur Laufzeit scheitert.
 - Die Berechtigungstexte von iOS (Kamera, Mediathek) sind bisher nur englisch.
 - Hochformat; die Markier-Ansicht hat keinen Zoom.
-- Kein Konto, kein Sync, kein Export. Geteilt wird nur Text, kein Bild.
+- Kein Konto, kein Sync; Sicherungen bisher nur von Hand über das Teilen-Menü.
+  Geteilt wird nur Text, kein Bild.

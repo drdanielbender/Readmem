@@ -78,4 +78,31 @@ class SettingsStore extends ChangeNotifier {
     notifyListeners();
     await _prefs.setBool(_shareNoteKey, value);
   }
+
+  /// Einstellungen, die in eine Sicherung gehören.
+  Map<String, Object?> toBackup() => {
+        'language': _locale?.languageCode,
+        'theme': _themeMode.name,
+        'librarySort': _librarySort.name,
+        'shareIncludeNote': _shareIncludeNote,
+      };
+
+  /// Übernimmt Einstellungen aus einer Sicherung. Fehlende oder unbekannte
+  /// Werte lassen die jeweilige Einstellung, wie sie ist.
+  Future<void> restoreBackup(Map<String, Object?> values) async {
+    if (values.containsKey('language')) {
+      final code = values['language'];
+      if (code == null) {
+        await setLanguage(null);
+      } else if (languageCodes.contains(code)) {
+        await setLanguage(code as String);
+      }
+    }
+    final theme = ThemeMode.values.asNameMap()[values['theme']];
+    if (theme != null) await setThemeMode(theme);
+    final sort = LibrarySort.values.asNameMap()[values['librarySort']];
+    if (sort != null) await setLibrarySort(sort);
+    final includeNote = values['shareIncludeNote'];
+    if (includeNote is bool) await setShareIncludeNote(includeNote);
+  }
 }

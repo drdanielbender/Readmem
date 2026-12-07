@@ -71,7 +71,7 @@
   "languageHeading": "Language",
   "languageSystem": "System language",
   "privacyHeading": "Privacy",
-  "privacyBody": "Photos, recognized text, highlights and notes stay on this device. Only when you search for a book is the search term sent to the book database (Open Library and the German National Library).",
+  "privacyBody": "Photos, recognized text, highlights and notes stay on this device. Only when you search for a book is the search term sent to the book database (Open Library and the German National Library). A backup leaves the device only when you save it somewhere yourself.",
   "highlightCount": "{count, plural, =0{No highlights} =1{1 highlight} other{{count} highlights}}",
   "@highlightCount": {
     "placeholders": {
@@ -152,5 +152,84 @@
         "type": "String"
       }
     }
-  }
+  },
+  "backupHeading": "Backup",
+  "backupSave": "Save backup…",
+  "backupSaveHint": "Books, highlights, notes, covers and settings in one file, e.g. for Google Drive or iCloud Drive",
+  "backupLast": "Last backup: {date}",
+  "@backupLast": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "backupCreating": "Creating backup…",
+  "backupCreateFailed": "The backup could not be created.",
+  "backupRestore": "Restore from backup…",
+  "backupRestoreHint": "Replaces the current library with a backup file",
+  "backupPassword": "Password protection",
+  "backupPasswordHint": "Backups can only be opened with your password. A forgotten password cannot be recovered.",
+  "backupSetPasswordTitle": "Password for backups",
+  "backupPasswordOffTitle": "Turn off password protection?",
+  "backupPasswordOffBody": "New backups will be saved without a password, so anyone who has the file can open it. Backups you already made stay protected and still need your password.",
+  "backupPasswordOffAction": "Turn off",
+  "backupPasswordField": "Password",
+  "backupPasswordRepeat": "Repeat password",
+  "backupPasswordTooShort": "At least 4 characters",
+  "backupPasswordMismatch": "The passwords don't match.",
+  "backupEnterPasswordTitle": "Protected backup",
+  "backupEnterPasswordBody": "Enter the password that was set when this backup was made.",
+  "backupWrongPassword": "Wrong password.",
+  "backupRestoreConfirmTitle": "Restore backup?",
+  "backupRestoreConfirmBody": "Backup from {date}: {books}, {highlights}.\n\nIt replaces your current library. A copy of the current library is kept, so you can undo this in Settings.",
+  "@backupRestoreConfirmBody": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "books": {
+        "type": "String"
+      },
+      "highlights": {
+        "type": "String"
+      }
+    }
+  },
+  "backupRestoreAction": "Restore",
+  "backupRestoring": "Restoring…",
+  "backupRestored": "Library restored.",
+  "backupRestoreFailed": "The backup could not be restored. Your library is unchanged.",
+  "backupUndo": "Undo last restore",
+  "backupUndoHint": "Brings back the library as it was on {date}",
+  "@backupUndoHint": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "backupUndoConfirmTitle": "Undo restore?",
+  "backupUndoConfirmBody": "Your library goes back to how it was on {date}. Changes made since the restore are lost.",
+  "@backupUndoConfirmBody": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "backupUndoAction": "Undo",
+  "backupUndone": "Restore undone.",
+  "backupErrorNotABackup": "This file is not a Readmem backup.",
+  "backupErrorTooNew": "This backup was made with a newer version of Readmem. Please update the app first.",
+  "backupErrorDamaged": "The backup file is damaged and cannot be read.",
+  "bookCount": "{count, plural, =0{No books} =1{1 book} other{{count} books}}",
+  "@bookCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ok": "OK"
 }
