@@ -1,130 +1,138 @@
-# Highlight-App: Testversion in Flutter und Expo
+<div align="center">
 
-## Ziel
+<a href="https://drdanielbender.de/readmem">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/hero-dark.webp">
+    <source media="(prefers-color-scheme: light)" srcset="docs/screenshots/hero-light.webp">
+    <img alt="Readmem — Keep the passages worth remembering" src="docs/screenshots/hero-light.webp" width="100%">
+  </picture>
+</a>
 
-Wir bauen dieselbe minimale Testversion zweimal, einmal in Flutter und einmal in Expo (React Native), um zu entscheiden, mit welchem Framework wir die eigentliche App bauen. Beide Versionen sind Wegwerf-Code. Entwickelt wird auf einem Mac, getestet auf einem echten iPhone und einem echten Android-Gerät.
+<br>
 
-## Hintergrund: das App-Konzept (MVP)
+<p>
+  <a href="https://drdanielbender.de/readmem">
+    <img alt="Join the Waitlist" src="https://img.shields.io/badge/Join%20the%20Waitlist-drdanielbender.de%2Freadmem-AD2E24?style=for-the-badge">
+  </a>
+  &nbsp;
+  <img alt="Android & iOS" src="https://img.shields.io/badge/Android%20%26%20iOS-Flutter-211E1B?style=for-the-badge">
+  &nbsp;
+  <a href="LICENSE">
+    <img alt="License: GPL-3.0" src="https://img.shields.io/badge/License-GPL--3.0-5D6559?style=for-the-badge">
+  </a>
+</p>
 
-Eine App für Android und iOS, mit der man Highlights aus Büchern per Foto festhält.
+</div>
 
-- **Buch anlegen:** Buch suchen und aus einer Buchdatenbank auswählen. Übersicht der gelesenen Bücher mit Covern, bewusst ansprechend gestaltet wie im Readwise Reader.
-- **Highlight per Foto (Hauptfeature):** Buch öffnen, „Highlight hinzufügen“, Seite fotografieren. Gilt für gedruckte Bücher und für E-Reader-Displays (Kindle, Kobo). Texterkennung im Bild, Anfang und Ende der Passage markieren, optional Notiz und Tags.
-- **Buch-Metadaten:** Notiz und Tags zum Buch, Start- und Enddatum (aus erstem und letztem Highlight vorgeschlagen, manuell korrigierbar).
+---
 
-## Umfang der Testversion
+## How It Works
 
-Nur das Hauptfeature, weil dort das technische Risiko liegt. Enthalten:
+**Store your reading highlights locally on your phone.**
 
-1. Foto mit der Kamera aufnehmen.
-2. Alternativ ein Foto aus der Mediathek wählen (für vergleichbare Testbilder auf beiden Geräten).
-3. Texterkennung auf dem Gerät, ohne Cloud.
-4. Das Foto mit den erkannten Wörtern als antippbare Rahmen anzeigen.
-5. Anfangs- und Endwort antippen oder ziehen; die Wörter dazwischen werden markiert.
-6. Den markierten Text als reinen Text anzeigen, mit Kopieren-Knopf.
+No typing out long quotes by hand. Just take a photo, drag the start and end points in the recognized text, add a note and get back to reading.
 
-Nicht enthalten: Buchsuche, Buchliste, Speichern, Tags, Notizen, Konten, Sync, Gestaltung.
+<br>
 
-## Technische Vorgaben
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/walkthrough-dark.webp">
+  <source media="(prefers-color-scheme: light)" srcset="docs/screenshots/walkthrough-light.webp">
+  <img alt="Readmem 4-step workflow: add books via search term or barcode scan, snap e-readers and printed pages, add page numbers, notes and tags, and build a highlight library" src="docs/screenshots/walkthrough-light.webp" width="100%">
+</picture>
 
-- **Texterkennung nur lokal.** Kein Foto und kein Text verlässt das Gerät.
-- **Wortpositionen nötig.** Die Erkennung muss pro Wort einen Rahmen liefern, nicht nur den Fließtext.
-- **Android:** Google ML Kit, Variante mit in die App gebündeltem Modell (kein Nachladen über Google Play).
-- **iOS:** Google ML Kit oder Apple Vision. Apple Vision sendet keinerlei Nutzungsstatistik; ML Kit sendet laut Google technische Messwerte, aber keine Bildinhalte.
-- **Sprache der Testtexte:** Deutsch und Englisch (lateinische Schrift).
+---
 
-**Entscheidung vom 15.11.2026:** Beide Varianten nutzen auf beiden Plattformen ML Kit, damit die Frameworks verglichen werden und nicht zwei Erkennungs-Engines.
+<div align="center">
 
-## Variante A: Flutter (Dart)
+<img src="docs/brand/readmem-icon.png" alt="Readmem" width="48">
 
-| Zweck | Paket | Geprüfter Stand |
-|---|---|---|
-| Texterkennung | `google_mlkit_text_recognition` | 1.0.3, November 2026 |
-| Kamera | `camera` | 0.12.2, Oktober 2026 |
-| Foto aus Mediathek | `image_picker` | nicht geprüft |
+<h3>Early Access Waitlist</h3>
 
-Markier-Oberfläche mit Bordmitteln: `CustomPainter` für die Wortrahmen, `GestureDetector` für Tippen und Ziehen.
+<p>
+  Readmem is currently in early access for Android and iOS.<br>
+  Sign up to be notified as soon as it is ready for your phone:
+</p>
+
+<p>
+  <a href="https://drdanielbender.de/readmem"><strong>drdanielbender.de/readmem &rarr;</strong></a>
+</p>
+
+</div>
+
+---
+
+## Thoughtful by Default
+
+- **Obsidian Markdown export** — Point Readmem at your Obsidian vault (via Android SAF or iOS Files bookmarks) and export one clean Markdown file per book. Only the block between `%% readmem:start %%` and `%% readmem:end %%` updates; your own notes outside stay untouched.
+- **Portable & encrypted backups** — Save books, highlights, notes, tags, covers, and settings in one cross-platform `.zip` archive, or lock it with AES-256-GCM password encryption (`.readmem`). Restoring automatically keeps a safety copy with one-tap undo.
+- **Parallel book search & ISBN scan** — Query Open Library and the German National Library (DNB) simultaneously by title, author, or ISBN, scan a back-cover barcode, or take your own cover photo.
+- **Share clean citations** — Send any highlight with quote, author, book title, and page number via your system share sheet, with a remembered toggle for including your personal note.
+- **Paper & Ink Paper** — Warm book-paper light mode for daytime reading and calm Ink Paper dark mode for reading under a lamp, in **English**, **German**, and **Spanish**.
+
+---
+
+## Privacy
+
+> **Your reading life stays on your device.**
+>
+> Photos are used strictly for on-device text extraction (bundled Google ML Kit Latin model) and deleted right afterward — only the text you select is saved, in a local SQLite database (`readmem.db`). The only requests that ever leave your phone are book title searches and cover lookups, plus any highlight or backup you choose to share yourself.
+>
+> `No account required` · `On-device text extraction` · `Photos deleted immediately` · `Zero cloud lock-in`
+
+---
+
+## Development
+
+**Prerequisites:** Flutter SDK (Dart `^3.13.5`), Android Studio / Android SDK for Android builds, Xcode & CocoaPods on macOS for iOS builds.
 
 ```bash
-flutter create highlight_test_flutter
-cd highlight_test_flutter
-flutter pub add google_mlkit_text_recognition camera image_picker
-flutter run                # startet auf dem angeschlossenen Gerät
-flutter build apk          # Android-Installationsdatei
+flutter pub get
+flutter gen-l10n                  # regenerate localizations after editing lib/l10n/app_*.arb
+flutter analyze
+flutter test
+flutter run                       # run on connected device
+tool/build.sh [android|ios|all]   # bump version/build, build release, and update connected phones
 ```
 
-## Variante B: Expo (React Native, TypeScript)
+To copy each built APK as `readmem-<version>.apk` into a local folder, copy `tool/build.local.example.sh` to `tool/build.local.sh` (git-ignored) and set `APK_COPY_DIR`.
 
-| Zweck | Paket | Geprüfter Stand |
-|---|---|---|
-| Texterkennung, Kandidat 1 | `@react-native-ml-kit/text-recognition` | 2.0.0, September 2025 |
-| Texterkennung, Kandidat 2 | `expo-text-extractor` | 2.0.0, Februar 2026 |
-| Texterkennung, Kandidat 3 | `react-native-vision-camera-ocr-plus` | 2.1.2, November 2026 |
-| Kamera | `expo-camera` | 58.0.14, Oktober 2026 |
-| Foto aus Mediathek | `expo-image-picker` | nicht geprüft |
-| Zeichnen der Rahmen | `@shopify/react-native-skia` | 2.14.0, Oktober 2026 |
-| Gesten | `react-native-gesture-handler` | nicht geprüft |
+<details>
+<summary><strong>Book search details (Open Library &amp; DNB)</strong></summary>
+<br>
 
-Zuerst klären, welcher Texterkennungs-Kandidat Wortrahmen liefert und mit der aktuellen Expo-Version läuft. Die App „Expo Go“ reicht nicht, weil native Module gebraucht werden; nötig ist ein eigener Entwicklungs-Build.
+Every query searches **Open Library** and the **Deutsche Nationalbibliothek (DNB SRU / MARC21-XML)** in parallel with no API keys required (`lib/services/book_search.dart` and `lib/services/book_search/`):
 
-```bash
-npx create-expo-app highlight-test-expo
-cd highlight-test-expo
-npx expo install expo-camera expo-image-picker
-npx expo run:ios --device      # baut und startet auf dem iPhone
-npx expo run:android           # baut und startet auf dem Android-Gerät
-```
+- After the first provider responds, Readmem waits up to 3 seconds for the second; if one fails, results from the other are still shown.
+- Duplicate books across sources are merged and enriched (filling missing covers, ISBNs, or years), then ranked by query match quality (`matchScore`).
+- Because the DNB sorts by recency rather than relevance, Readmem queries both full-record words and title words, normalizes decomposed Unicode characters (e.g. `U` + diaeresis → `Ü`), filters out audiobooks and periodicals, and prefers editions in the active app language.
+- *Note before public store release:* Confirm licensing terms with the DNB for displaying publisher covers served via `portal.dnb.de/opac/mvb/cover`.
 
-## Voraussetzungen auf dem Mac
+</details>
 
-- Xcode (aus dem Mac App Store) samt Kommandozeilenwerkzeugen
-- Android Studio (bringt Android SDK und Geräte-Werkzeuge mit)
-- Flutter SDK
-- Node.js (aktuelle LTS-Version)
-- CocoaPods
+<details>
+<summary><strong>Backup format &amp; encryption</strong></summary>
+<br>
 
-`flutter doctor` zeigt, was für Flutter noch fehlt.
+Backups (`lib/services/backup_format.dart`) are identical across Android and iOS:
 
-## Auf Geräten testen
+- **Unencrypted `.zip`** (`Readmem-Backup-YYYY-MM-DD-HHMM.zip`): `manifest.json` (`readmem-backup`, format version, timestamp, app version, platform, counts), `library.json` (UTC ISO-8601 timestamps, calendar reading dates), `settings.json`, and `covers/book-<id>.jpg`.
+- **Encrypted `.readmem`**: the entire archive encrypted with **AES-256-GCM** using a key derived via **PBKDF2-HMAC-SHA256** (200,000 iterations). The password is stored in the iOS Keychain / Android Keystore.
 
-**Android**
-- Am Mac: Auf dem Telefon Entwickleroptionen und USB-Debugging einschalten, per Kabel anschließen, App starten.
-- Ohne Mac: APK-Datei aufs Telefon schicken, öffnen, Installation aus dieser Quelle einmalig erlauben.
+</details>
 
-**iOS**
-- Kabel und kostenlose Apple-ID: iPhone anschließen, auf dem iPhone den Entwicklermodus einschalten, in Xcode mit der Apple-ID signieren. Die App läuft 7 Tage, danach neu aufspielen.
-- TestFlight: braucht das Apple Developer Program (99 USD pro Jahr). Sinnvoll, sobald Personen ohne Mac mittesten.
+<details>
+<summary><strong>iOS &amp; ML Kit configuration</strong></summary>
+<br>
 
-Für diese Testversion reicht der Kabelweg. Simulatoren haben keine brauchbare Kamera.
+Two Xcode project settings are required for ML Kit on iOS and verified by `test/ios_config_test.dart`:
 
-## Testbilder
+1. `ios/mlkit_bundles/LatinOCRResources.bundle` is bundled as an app resource.
+2. The `Runner` target links with `-ObjC -all_load`.
 
-Dieselben Motive auf beiden Geräten und in beiden Varianten:
+</details>
 
-1. Gedruckte Buchseite, gutes Licht, gerade fotografiert
-2. Gedruckte Buchseite, schräg und mit gewölbter Seite nahe am Buchrücken
-3. Gedruckte Buchseite bei schwachem Licht
-4. Kindle- oder Kobo-Display
-5. Seite mit Silbentrennung am Zeilenende und Umlauten
-6. Doppelseite, bei der nur ein Absatz gebraucht wird
+---
 
-## Bewertung
-
-| Kriterium | Flutter | Expo |
-|---|---|---|
-| Erkennungsqualität je Testbild | | |
-| Wortrahmen sitzen genau auf den Wörtern | | |
-| Markieren fühlt sich flüssig an (iOS) | | |
-| Markieren fühlt sich flüssig an (Android) | | |
-| Zeit von Auslösen bis Ergebnis | | |
-| Aufwand bis zur lauffähigen Version | | |
-| Probleme bei Einrichtung und Build | | |
-| Größe der App | | |
-
-## Bekannte Unterschiede der Frameworks
-
-| | Flutter | Expo |
-|---|---|---|
-| Sprache | Dart | TypeScript |
-
-<!-- Die eingefügte Vorgabe endete hier; weitere Zeilen dieser Tabelle fehlen. -->
+<div align="center">
+  <sub>Licensed under the <a href="LICENSE">GNU General Public License v3.0</a> &middot; Bundled <strong>Manrope</strong> font under the SIL Open Font License (<code>assets/fonts/Manrope-OFL.txt</code>)</sub>
+</div>

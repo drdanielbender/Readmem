@@ -1,0 +1,74 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+/* Manrope from the app itself (assets/fonts), so this file needs no network. */
+@font-face{font-family:Manrope;font-weight:300;src:url(../../assets/fonts/Manrope-Light.ttf)}
+@font-face{font-family:Manrope;font-weight:400;src:url(../../assets/fonts/Manrope-Regular.ttf)}
+@font-face{font-family:Manrope;font-weight:500;src:url(../../assets/fonts/Manrope-Medium.ttf)}
+@font-face{font-family:Manrope;font-weight:600;src:url(../../assets/fonts/Manrope-SemiBold.ttf)}
+@font-face{font-family:Manrope;font-weight:700;src:url(../../assets/fonts/Manrope-Bold.ttf)}
+@font-face{font-family:Manrope;font-weight:800;src:url(../../assets/fonts/Manrope-ExtraBold.ttf)}
+html,body{margin:0;padding:0;background:transparent;overflow:hidden}
+canvas{display:block}
+</style></head><body>
+<canvas id="c"></canvas>
+<script>
+// Readmem brand renderer. ?asset= icon | foreground | wordmark | wordmark-dark | wordmark-mono
+const C = {paper:'#F6F3EE', ink:'#091E05', brick:'#AD2E24', brickLight:'#D9574B'};
+const asset = new URLSearchParams(location.search).get('asset') || 'icon';
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+
+function quote(size, fill, scale){
+  // Draw the Manrope 700 left double quote, centred on its real ink box.
+  // scale = share of the canvas width the glyph's ink should fill
+  ctx.font = '700 1000px Manrope';
+  const m0 = ctx.measureText('“');
+  const fs = 1000 * (size*scale) / (m0.actualBoundingBoxLeft + m0.actualBoundingBoxRight);
+  ctx.font = `700 ${fs}px Manrope`;
+  const m = ctx.measureText('“');
+  const w = m.actualBoundingBoxLeft + m.actualBoundingBoxRight;
+  const h = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent;
+  const x = (size - w)/2 + m.actualBoundingBoxLeft;
+  const y = (size - h)/2 + m.actualBoundingBoxAscent;
+  ctx.fillStyle = fill; ctx.fillText('“', x, y);
+}
+
+function wordmark(readCol, memCol){
+  const fs = 400, track = -0.045*fs;
+  const parts = [['read', 300, readCol], ['mem', 600, memCol]];
+  // measure
+  let total = 0, asc = 0, desc = 0;
+  const widths = parts.map(([t,w])=>{
+    ctx.font = `${w} ${fs}px Manrope`;
+    let tw = 0;
+    for (const ch of t){ const mm = ctx.measureText(ch); tw += mm.width + track; asc=Math.max(asc,mm.actualBoundingBoxAscent); desc=Math.max(desc,mm.actualBoundingBoxDescent);}
+    return tw;
+  });
+  total = widths.reduce((a,b)=>a+b,0) - track;
+  const pad = Math.round(fs*0.12);
+  cv.width = Math.ceil(total + pad*2); cv.height = Math.ceil(asc + desc + pad*2);
+  let x = pad; const y = pad + asc;
+  parts.forEach(([t,w,col])=>{
+    ctx.font = `${w} ${fs}px Manrope`; ctx.fillStyle = col;
+    for (const ch of t){ ctx.fillText(ch, x, y); x += ctx.measureText(ch).width + track; }
+  });
+}
+
+document.fonts.load('700 100px Manrope').then(()=>Promise.all([
+  document.fonts.load('300 100px Manrope'), document.fonts.load('600 100px Manrope')
+])).then(()=>{
+  if (asset === 'icon'){ // iOS / store icon: full bleed square, no rounding (the OS masks it)
+    cv.width = cv.height = 1024; ctx.fillStyle = C.brick; ctx.fillRect(0,0,1024,1024);
+    quote(1024, C.paper, 0.46);
+  } else if (asset === 'foreground'){ // Android adaptive foreground: glyph inside the 66% safe zone
+    cv.width = cv.height = 1024; quote(1024, C.paper, 0.31);
+  } else if (asset === 'wordmark'){ wordmark(C.ink, C.brick);
+  } else if (asset === 'wordmark-dark'){ wordmark(C.paper, C.brickLight);
+  } else if (asset === 'wordmark-mono'){ wordmark(C.ink, C.ink);
+  }
+  document.title = 'ready ' + cv.width + 'x' + cv.height;
+  const out = document.createElement('pre'); out.id = 'png'; out.style.display = 'none';
+  out.textContent = 'PNGDATA:' + cv.toDataURL('image/png') + ':END'; document.body.appendChild(out);
+});
+</script>
+</body></html>
