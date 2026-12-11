@@ -939,6 +939,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'OK'**
   String get ok;
+
+  /// No description provided for @obsidianHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Obsidian'**
+  String get obsidianHeading;
+
+  /// No description provided for @obsidianFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Vault folder'**
+  String get obsidianFolder;
+
+  /// No description provided for @obsidianFolderHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your Obsidian vault. Readmem writes one note per book into its \"Readmem\" folder.'**
+  String get obsidianFolderHint;
+
+  /// No description provided for @obsidianFolderChosen.
+  ///
+  /// In en, this message translates to:
+  /// **'{folder}/Readmem'**
+  String obsidianFolderChosen(String folder);
+
+  /// No description provided for @obsidianExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Export to Obsidian'**
+  String get obsidianExport;
+
+  /// No description provided for @obsidianExportHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the Readmem part of each note is replaced. Text you write above or below it stays.'**
+  String get obsidianExportHint;
+
+  /// No description provided for @obsidianLastExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Last export: {date}'**
+  String obsidianLastExport(String date);
+
+  /// No description provided for @obsidianExportDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{written, plural, =0{Nothing new to export} =1{1 note updated} other{{written} notes updated}}'**
+  String obsidianExportDone(int written);
+
+  /// No description provided for @obsidianExportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The export could not be written.'**
+  String get obsidianExportFailed;
+
+  /// No description provided for @obsidianAccessLost.
+  ///
+  /// In en, this message translates to:
+  /// **'Readmem can no longer reach the vault folder. Choose it again.'**
+  String get obsidianAccessLost;
+
+  /// No description provided for @obsidianSkippedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Some notes were left unchanged'**
+  String get obsidianSkippedTitle;
+
+  /// No description provided for @obsidianSkippedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'These notes no longer contain the Readmem markers, so Readmem did not touch them:\n\n{titles}\n\nDelete a note to have it written again on the next export.'**
+  String obsidianSkippedBody(String titles);
+
+  /// No description provided for @obsidianNotVaultTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This isn\'t an Obsidian vault'**
+  String get obsidianNotVaultTitle;
+
+  /// No description provided for @obsidianNotVaultBody.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{folder}\" is not a vault, so Obsidian won\'t show the notes. Choose the vault folder itself.'**
+  String obsidianNotVaultBody(String folder);
+
+  /// No description provided for @obsidianVaultsInside.
+  ///
+  /// In en, this message translates to:
+  /// **'Vaults in this folder:\n{vaults}'**
+  String obsidianVaultsInside(String vaults);
+
+  /// No description provided for @obsidianPickAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose another folder'**
+  String get obsidianPickAgain;
+
+  /// No description provided for @obsidianUseAnyway.
+  ///
+  /// In en, this message translates to:
+  /// **'Use anyway'**
+  String get obsidianUseAnyway;
 }
 
 class _AppLocalizationsDelegate

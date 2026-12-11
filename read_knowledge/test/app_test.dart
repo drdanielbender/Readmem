@@ -14,6 +14,7 @@ import 'package:read_knowledge/data/settings_store.dart';
 import 'package:read_knowledge/main.dart';
 import 'package:read_knowledge/screens/add_book_screen.dart';
 import 'package:read_knowledge/services/backup_service.dart';
+import 'package:read_knowledge/services/obsidian_export.dart';
 import 'package:read_knowledge/services/book_search.dart';
 import 'package:read_knowledge/version.dart';
 import 'package:read_knowledge/widgets/share_highlight_sheet.dart';
@@ -22,6 +23,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'dnb_fixture.dart';
 import 'fake_database.dart';
+
+/// Einstellungen des laufenden Tests, auch für den Obsidian-Export.
+late SharedPreferences settingsPrefs;
 
 late FakeDatabase db;
 late LibraryStore library;
@@ -35,6 +39,9 @@ Future<void> pumpApp(WidgetTester tester, {Widget? home}) async {
         ChangeNotifierProvider.value(value: settings),
         ChangeNotifierProvider.value(value: library),
         ChangeNotifierProvider.value(value: backup),
+        ChangeNotifierProvider(
+          create: (_) => ObsidianExportService(library: library, prefs: settingsPrefs, access: FakeVaultFolder()),
+        ),
       ],
       child: home == null
           ? const ReadKnowledgeApp()
@@ -139,6 +146,7 @@ void main() {
   setUp(() async {
     SharedPreferences.setMockInitialValues({'language': 'de'});
     final prefs = await SharedPreferences.getInstance();
+    settingsPrefs = prefs;
     settings = SettingsStore(prefs);
     db = FakeDatabase();
     library = LibraryStore(db);
@@ -487,6 +495,7 @@ void main() {
 
     // Die Wahl überdauert einen Neustart der App.
     final prefs = await SharedPreferences.getInstance();
+    settingsPrefs = prefs;
     expect(SettingsStore(prefs).librarySort, LibrarySort.author);
   });
 

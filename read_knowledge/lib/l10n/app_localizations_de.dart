@@ -494,4 +494,78 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get ok => 'OK';
+
+  @override
+  String get obsidianHeading => 'Obsidian';
+
+  @override
+  String get obsidianFolder => 'Vault-Ordner';
+
+  @override
+  String get obsidianFolderHint =>
+      'Wähle deinen Obsidian-Vault. Readmem schreibt pro Buch eine Notiz in dessen Ordner „Readmem“.';
+
+  @override
+  String obsidianFolderChosen(String folder) {
+    return '$folder/Readmem';
+  }
+
+  @override
+  String get obsidianExport => 'Nach Obsidian exportieren';
+
+  @override
+  String get obsidianExportHint =>
+      'Ersetzt wird nur der Readmem-Teil jeder Notiz. Was du darüber oder darunter schreibst, bleibt.';
+
+  @override
+  String obsidianLastExport(String date) {
+    return 'Letzter Export: $date';
+  }
+
+  @override
+  String obsidianExportDone(int written) {
+    String _temp0 = intl.Intl.pluralLogic(
+      written,
+      locale: localeName,
+      other: '$written Notizen aktualisiert',
+      one: '1 Notiz aktualisiert',
+      zero: 'Nichts Neues zu exportieren',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get obsidianExportFailed =>
+      'Der Export konnte nicht geschrieben werden.';
+
+  @override
+  String get obsidianAccessLost =>
+      'Readmem erreicht den Vault-Ordner nicht mehr. Bitte wähle ihn neu.';
+
+  @override
+  String get obsidianSkippedTitle => 'Einige Notizen blieben unverändert';
+
+  @override
+  String obsidianSkippedBody(String titles) {
+    return 'In diesen Notizen fehlen die Readmem-Markierungen, deshalb hat Readmem sie nicht angefasst:\n\n$titles\n\nLösche eine Notiz, damit sie beim nächsten Export neu geschrieben wird.';
+  }
+
+  @override
+  String get obsidianNotVaultTitle => 'Das ist kein Obsidian-Vault';
+
+  @override
+  String obsidianNotVaultBody(String folder) {
+    return '„$folder“ ist kein Vault, deshalb zeigt Obsidian die Notizen nicht an. Wähle den Vault-Ordner selbst.';
+  }
+
+  @override
+  String obsidianVaultsInside(String vaults) {
+    return 'Vaults in diesem Ordner:\n$vaults';
+  }
+
+  @override
+  String get obsidianPickAgain => 'Anderen Ordner wählen';
+
+  @override
+  String get obsidianUseAnyway => 'Trotzdem verwenden';
 }

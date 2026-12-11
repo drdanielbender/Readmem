@@ -491,4 +491,77 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ok => 'OK';
+
+  @override
+  String get obsidianHeading => 'Obsidian';
+
+  @override
+  String get obsidianFolder => 'Vault folder';
+
+  @override
+  String get obsidianFolderHint =>
+      'Choose your Obsidian vault. Readmem writes one note per book into its \"Readmem\" folder.';
+
+  @override
+  String obsidianFolderChosen(String folder) {
+    return '$folder/Readmem';
+  }
+
+  @override
+  String get obsidianExport => 'Export to Obsidian';
+
+  @override
+  String get obsidianExportHint =>
+      'Only the Readmem part of each note is replaced. Text you write above or below it stays.';
+
+  @override
+  String obsidianLastExport(String date) {
+    return 'Last export: $date';
+  }
+
+  @override
+  String obsidianExportDone(int written) {
+    String _temp0 = intl.Intl.pluralLogic(
+      written,
+      locale: localeName,
+      other: '$written notes updated',
+      one: '1 note updated',
+      zero: 'Nothing new to export',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get obsidianExportFailed => 'The export could not be written.';
+
+  @override
+  String get obsidianAccessLost =>
+      'Readmem can no longer reach the vault folder. Choose it again.';
+
+  @override
+  String get obsidianSkippedTitle => 'Some notes were left unchanged';
+
+  @override
+  String obsidianSkippedBody(String titles) {
+    return 'These notes no longer contain the Readmem markers, so Readmem did not touch them:\n\n$titles\n\nDelete a note to have it written again on the next export.';
+  }
+
+  @override
+  String get obsidianNotVaultTitle => 'This isn\'t an Obsidian vault';
+
+  @override
+  String obsidianNotVaultBody(String folder) {
+    return '\"$folder\" is not a vault, so Obsidian won\'t show the notes. Choose the vault folder itself.';
+  }
+
+  @override
+  String obsidianVaultsInside(String vaults) {
+    return 'Vaults in this folder:\n$vaults';
+  }
+
+  @override
+  String get obsidianPickAgain => 'Choose another folder';
+
+  @override
+  String get obsidianUseAnyway => 'Use anyway';
 }

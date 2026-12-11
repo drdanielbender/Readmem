@@ -493,4 +493,77 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get ok => 'Aceptar';
+
+  @override
+  String get obsidianHeading => 'Obsidian';
+
+  @override
+  String get obsidianFolder => 'Carpeta del vault';
+
+  @override
+  String get obsidianFolderHint =>
+      'Elige tu vault de Obsidian. Readmem escribe una nota por libro en su carpeta «Readmem».';
+
+  @override
+  String obsidianFolderChosen(String folder) {
+    return '$folder/Readmem';
+  }
+
+  @override
+  String get obsidianExport => 'Exportar a Obsidian';
+
+  @override
+  String get obsidianExportHint =>
+      'Solo se reemplaza la parte de Readmem de cada nota. Lo que escribas encima o debajo se mantiene.';
+
+  @override
+  String obsidianLastExport(String date) {
+    return 'Última exportación: $date';
+  }
+
+  @override
+  String obsidianExportDone(int written) {
+    String _temp0 = intl.Intl.pluralLogic(
+      written,
+      locale: localeName,
+      other: '$written notas actualizadas',
+      one: '1 nota actualizada',
+      zero: 'Nada nuevo que exportar',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get obsidianExportFailed => 'No se pudo escribir la exportación.';
+
+  @override
+  String get obsidianAccessLost =>
+      'Readmem ya no puede acceder a la carpeta del vault. Vuelve a elegirla.';
+
+  @override
+  String get obsidianSkippedTitle => 'Algunas notas no se modificaron';
+
+  @override
+  String obsidianSkippedBody(String titles) {
+    return 'A estas notas les faltan las marcas de Readmem, así que Readmem no las tocó:\n\n$titles\n\nBorra una nota para que se vuelva a escribir en la próxima exportación.';
+  }
+
+  @override
+  String get obsidianNotVaultTitle => 'Esto no es un vault de Obsidian';
+
+  @override
+  String obsidianNotVaultBody(String folder) {
+    return '«$folder» no es un vault, así que Obsidian no mostrará las notas. Elige la carpeta del vault.';
+  }
+
+  @override
+  String obsidianVaultsInside(String vaults) {
+    return 'Vaults en esta carpeta:\n$vaults';
+  }
+
+  @override
+  String get obsidianPickAgain => 'Elegir otra carpeta';
+
+  @override
+  String get obsidianUseAnyway => 'Usar de todos modos';
 }

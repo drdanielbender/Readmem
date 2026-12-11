@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../data/settings_store.dart';
 import '../services/backup_service.dart';
 import 'backup_actions.dart';
+import 'obsidian_section.dart';
 import '../l10n/l10n.dart';
 import '../version.dart';
 
@@ -49,6 +50,8 @@ class SettingsScreen extends StatelessWidget {
           ),
           const Divider(height: 32),
           const _BackupSection(),
+          const Divider(height: 32),
+          const ObsidianSection(),
           const Divider(height: 32),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),

@@ -19,10 +19,14 @@ import 'package:read_knowledge/screens/backup_actions.dart';
 import 'package:read_knowledge/screens/settings_screen.dart';
 import 'package:read_knowledge/services/backup_format.dart';
 import 'package:read_knowledge/services/backup_service.dart';
+import 'package:read_knowledge/services/obsidian_export.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fake_database.dart';
+
+/// Einstellungen des laufenden Tests, auch für den Obsidian-Export.
+late SharedPreferences settingsPrefs;
 
 final pngBytes = Uint8List.fromList([0x89, 0x50, 0x4e, 0x47, 1, 2, 3, 4]);
 final jpgBytes = Uint8List.fromList([0xff, 0xd8, 0xff, 9, 8, 7]);
@@ -230,6 +234,8 @@ void main() {
     setUp(() async {
       SharedPreferences.setMockInitialValues({'language': 'de'});
       final prefs = await SharedPreferences.getInstance();
+      settingsPrefs = prefs;
+    settingsPrefs = prefs;
       dir = Directory.systemTemp.createTempSync('readmem_backup');
       settings = SettingsStore(prefs);
       library = LibraryStore(FakeDatabase());
@@ -343,6 +349,8 @@ void main() {
     setUp(() async {
       SharedPreferences.setMockInitialValues({'language': 'en'});
       final prefs = await SharedPreferences.getInstance();
+      settingsPrefs = prefs;
+    settingsPrefs = prefs;
       dir = Directory.systemTemp.createTempSync('readmem_backup_ui');
       settings = SettingsStore(prefs);
       library = LibraryStore(FakeDatabase());
@@ -370,6 +378,9 @@ void main() {
           ChangeNotifierProvider.value(value: settings),
           ChangeNotifierProvider.value(value: library),
           ChangeNotifierProvider.value(value: service),
+        ChangeNotifierProvider(
+          create: (_) => ObsidianExportService(library: library, prefs: settingsPrefs, access: FakeVaultFolder()),
+        ),
         ],
         child: MaterialApp(
           locale: const Locale('en'),

@@ -139,5 +139,22 @@
   "backupErrorTooNew": "Diese Sicherung stammt aus einer neueren Version von Readmem. Bitte aktualisiere zuerst die App.",
   "backupErrorDamaged": "Die Sicherungsdatei ist beschädigt und lässt sich nicht lesen.",
   "bookCount": "{count, plural, =0{Keine Bücher} =1{1 Buch} other{{count} Bücher}}",
-  "ok": "OK"
+  "ok": "OK",
+  "obsidianHeading": "Obsidian",
+  "obsidianFolder": "Vault-Ordner",
+  "obsidianFolderHint": "Wähle deinen Obsidian-Vault. Readmem schreibt pro Buch eine Notiz in dessen Ordner „Readmem“.",
+  "obsidianFolderChosen": "{folder}/Readmem",
+  "obsidianExport": "Nach Obsidian exportieren",
+  "obsidianExportHint": "Ersetzt wird nur der Readmem-Teil jeder Notiz. Was du darüber oder darunter schreibst, bleibt.",
+  "obsidianLastExport": "Letzter Export: {date}",
+  "obsidianExportDone": "{written, plural, =0{Nichts Neues zu exportieren} =1{1 Notiz aktualisiert} other{{written} Notizen aktualisiert}}",
+  "obsidianExportFailed": "Der Export konnte nicht geschrieben werden.",
+  "obsidianAccessLost": "Readmem erreicht den Vault-Ordner nicht mehr. Bitte wähle ihn neu.",
+  "obsidianSkippedTitle": "Einige Notizen blieben unverändert",
+  "obsidianSkippedBody": "In diesen Notizen fehlen die Readmem-Markierungen, deshalb hat Readmem sie nicht angefasst:\n\n{titles}\n\nLösche eine Notiz, damit sie beim nächsten Export neu geschrieben wird.",
+  "obsidianNotVaultTitle": "Das ist kein Obsidian-Vault",
+  "obsidianNotVaultBody": "„{folder}“ ist kein Vault, deshalb zeigt Obsidian die Notizen nicht an. Wähle den Vault-Ordner selbst.",
+  "obsidianVaultsInside": "Vaults in diesem Ordner:\n{vaults}",
+  "obsidianPickAgain": "Anderen Ordner wählen",
+  "obsidianUseAnyway": "Trotzdem verwenden"
 }

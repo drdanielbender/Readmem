@@ -231,5 +231,64 @@
       }
     }
   },
-  "ok": "OK"
+  "ok": "OK",
+  "obsidianHeading": "Obsidian",
+  "obsidianFolder": "Vault folder",
+  "obsidianFolderHint": "Choose your Obsidian vault. Readmem writes one note per book into its \"Readmem\" folder.",
+  "obsidianFolderChosen": "{folder}/Readmem",
+  "@obsidianFolderChosen": {
+    "placeholders": {
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "obsidianExport": "Export to Obsidian",
+  "obsidianExportHint": "Only the Readmem part of each note is replaced. Text you write above or below it stays.",
+  "obsidianLastExport": "Last export: {date}",
+  "@obsidianLastExport": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "obsidianExportDone": "{written, plural, =0{Nothing new to export} =1{1 note updated} other{{written} notes updated}}",
+  "@obsidianExportDone": {
+    "placeholders": {
+      "written": {
+        "type": "int"
+      }
+    }
+  },
+  "obsidianExportFailed": "The export could not be written.",
+  "obsidianAccessLost": "Readmem can no longer reach the vault folder. Choose it again.",
+  "obsidianSkippedTitle": "Some notes were left unchanged",
+  "obsidianSkippedBody": "These notes no longer contain the Readmem markers, so Readmem did not touch them:\n\n{titles}\n\nDelete a note to have it written again on the next export.",
+  "@obsidianSkippedBody": {
+    "placeholders": {
+      "titles": {
+        "type": "String"
+      }
+    }
+  },
+  "obsidianNotVaultTitle": "This isn't an Obsidian vault",
+  "obsidianNotVaultBody": "\"{folder}\" is not a vault, so Obsidian won't show the notes. Choose the vault folder itself.",
+  "@obsidianNotVaultBody": {
+    "placeholders": {
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "obsidianVaultsInside": "Vaults in this folder:\n{vaults}",
+  "@obsidianVaultsInside": {
+    "placeholders": {
+      "vaults": {
+        "type": "String"
+      }
+    }
+  },
+  "obsidianPickAgain": "Choose another folder",
+  "obsidianUseAnyway": "Use anyway"
 }

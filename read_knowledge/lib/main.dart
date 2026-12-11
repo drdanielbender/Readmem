@@ -13,6 +13,8 @@ import 'data/settings_store.dart';
 import 'l10n/l10n.dart';
 import 'screens/library_screen.dart';
 import 'services/backup_service.dart';
+import 'services/obsidian_export.dart';
+import 'services/vault_folder.dart';
 import 'theme.dart';
 import 'version.dart';
 
@@ -40,6 +42,11 @@ Future<void> main() async {
     appVersion: appVersion,
   );
   await backup.init();
+  final obsidian = ObsidianExportService(
+    library: library,
+    prefs: prefs,
+    access: PlatformVaultFolderAccess(),
+  );
 
   runApp(
     MultiProvider(
@@ -47,6 +54,7 @@ Future<void> main() async {
         ChangeNotifierProvider.value(value: settings),
         ChangeNotifierProvider.value(value: library),
         ChangeNotifierProvider.value(value: backup),
+        ChangeNotifierProvider.value(value: obsidian),
       ],
       child: const ReadKnowledgeApp(),
     ),

@@ -1,6 +1,7 @@
 // Testhilfen: Datenbank und Passwortspeicher im Speicher.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:read_knowledge/services/backup_service.dart';
+import 'package:read_knowledge/services/vault_folder.dart';
 import 'package:sqflite/sqflite.dart';
 
 /// Hält Zeilen im Speicher; versteht genau die Aufrufe, die [LibraryStore] macht.
@@ -90,4 +91,41 @@ class MemoryVault implements PasswordVault {
 
   @override
   Future<void> delete() async => password = null;
+}
+
+/// Vault-Ordner im Speicher: Unterordner → (Dateiname → Inhalt).
+class FakeVaultFolder implements VaultFolderAccess {
+  final folders = <String, Map<String, String>>{};
+  PickedFolder? nextPick = (id: 'vault-1', name: 'Notes');
+  bool accessLost = false;
+  int writes = 0;
+
+  @override
+  Future<PickedFolder?> pickFolder() async => onPick != null ? onPick!() : nextPick;
+
+  @override
+  Future<bool> hasAccess(String folderId) async => !accessLost;
+
+  /// Antwort der Vault-Prüfung je Ordner-ID; fehlt sie, ist der Ordner ein Vault.
+  final checks = <String, VaultCheck>{};
+
+  /// Wird bei jedem Öffnen der Ordnerauswahl gefragt, wenn gesetzt.
+  PickedFolder? Function()? onPick;
+
+  @override
+  Future<VaultCheck> checkVault(String folderId) async =>
+      checks[folderId] ?? (isVault: true, vaultsInside: const <String>[]);
+
+  @override
+  Future<Map<String, String>> readMarkdownFiles(String folderId, String subdir) async {
+    if (accessLost) throw const VaultFolderAccessLost();
+    return Map.of(folders[subdir] ?? {});
+  }
+
+  @override
+  Future<void> writeFiles(String folderId, String subdir, Map<String, String> files) async {
+    if (accessLost) throw const VaultFolderAccessLost();
+    writes += files.length;
+    folders.putIfAbsent(subdir, () => {}).addAll(files);
+  }
 }

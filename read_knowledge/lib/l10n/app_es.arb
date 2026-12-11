@@ -139,5 +139,22 @@
   "backupErrorTooNew": "Esta copia se hizo con una versión más reciente de Readmem. Actualiza primero la app.",
   "backupErrorDamaged": "El archivo de copia está dañado y no se puede leer.",
   "bookCount": "{count, plural, =0{Ningún libro} =1{1 libro} other{{count} libros}}",
-  "ok": "Aceptar"
+  "ok": "Aceptar",
+  "obsidianHeading": "Obsidian",
+  "obsidianFolder": "Carpeta del vault",
+  "obsidianFolderHint": "Elige tu vault de Obsidian. Readmem escribe una nota por libro en su carpeta «Readmem».",
+  "obsidianFolderChosen": "{folder}/Readmem",
+  "obsidianExport": "Exportar a Obsidian",
+  "obsidianExportHint": "Solo se reemplaza la parte de Readmem de cada nota. Lo que escribas encima o debajo se mantiene.",
+  "obsidianLastExport": "Última exportación: {date}",
+  "obsidianExportDone": "{written, plural, =0{Nada nuevo que exportar} =1{1 nota actualizada} other{{written} notas actualizadas}}",
+  "obsidianExportFailed": "No se pudo escribir la exportación.",
+  "obsidianAccessLost": "Readmem ya no puede acceder a la carpeta del vault. Vuelve a elegirla.",
+  "obsidianSkippedTitle": "Algunas notas no se modificaron",
+  "obsidianSkippedBody": "A estas notas les faltan las marcas de Readmem, así que Readmem no las tocó:\n\n{titles}\n\nBorra una nota para que se vuelva a escribir en la próxima exportación.",
+  "obsidianNotVaultTitle": "Esto no es un vault de Obsidian",
+  "obsidianNotVaultBody": "«{folder}» no es un vault, así que Obsidian no mostrará las notas. Elige la carpeta del vault.",
+  "obsidianVaultsInside": "Vaults en esta carpeta:\n{vaults}",
+  "obsidianPickAgain": "Elegir otra carpeta",
+  "obsidianUseAnyway": "Usar de todos modos"
 }
